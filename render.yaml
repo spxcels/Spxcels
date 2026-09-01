@@ -3,13 +3,26 @@ services:
     name: spxcel-admin-backend
     env: node
     branch: main
-    root: apps/admin-backend
-    buildCommand: pnpm install --frozen-lockfile && pnpm build
-    startCommand: node dist/main.js
+    rootDir: .
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter admin-backend build
+    startCommand: node apps/admin-backend/dist/main.js
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      # Add more secret vars in Render UI or here:
-      # - key: DATABASE_URL
-      #   value: your-db-url
+      - key: DATABASE_URL
+        sync: false
+
+  - type: web
+    name: spxcel-public-api
+    env: node
+    branch: main
+    rootDir: .
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter public-api... build
+    startCommand: node apps/public-api/dist/main.js
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
