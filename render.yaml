@@ -1,19 +1,5 @@
 services:
   - type: web
-    name: spxcel-admin-backend
-    env: node
-    branch: main
-    rootDir: .
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter admin-backend build
-    startCommand: node apps/admin-backend/dist/main.js
-    autoDeploy: true
-    envVars:
-      - key: NODE_ENV
-        value: production
-      - key: DATABASE_URL
-        sync: false
-
-  - type: web
     name: spxcel-public-api
     env: node
     branch: main
