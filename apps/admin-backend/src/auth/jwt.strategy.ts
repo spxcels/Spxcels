@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { Strategy, ExtractJwt } from "passport-jwt";
 import type { Request } from "express";
+
+import { getJwtSecret } from "./jwt.config";
 
 interface JwtPayload {
   sub: number;
@@ -12,24 +15,19 @@ interface JwtPayload {
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor() {
+  constructor(configService: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
         (req: Request | undefined): string | null => {
           const cookieName =
-            process.env.COOKIE_NAME || "spxcel_token";
+            configService.get<string>("COOKIE_NAME") ??
+            "spxcel_token";
 
-          const token = req?.cookies?.[cookieName];
+          const cookies = req?.cookies as
+            | Record<string, unknown>
+            | undefined;
 
-          console.log(
-            "🔐 JWT COOKIE CHECK:",
-            {
-              cookieName,
-              hasRequest: !!req,
-              hasCookies: !!req?.cookies,
-              hasToken: typeof token === "string",
-            },
-          );
+          const token = cookies?.[cookieName];
 
           return typeof token === "string"
             ? token
@@ -39,20 +37,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
       ignoreExpiration: false,
 
-      secretOrKey:
-        process.env.JWT_SECRET || "change-me",
+      secretOrKey: getJwtSecret(configService),
     });
   }
 
   validate(payload: JwtPayload) {
-    console.log(
-      "✅ JWT VALIDATED:",
-      {
-        id: payload.sub,
-        email: payload.email,
-      },
-    );
-
     return {
       id: payload.sub,
       email: payload.email,

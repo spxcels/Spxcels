@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { JwtModule } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 
@@ -6,20 +7,22 @@ import { AuthService } from "./auth.service";
 import { AuthController } from "./auth.controller";
 import { PrismaModule } from "../prisma/prisma.module";
 import { JwtStrategy } from "./jwt.strategy";
+import { getJwtExpiresIn, getJwtSecret } from "./jwt.config";
 
 @Module({
   imports: [
     PrismaModule,
     PassportModule,
 
-    JwtModule.register({
-      secret: process.env.JWT_SECRET || "change-me",
-      signOptions: {
-        // Fully typed for NestJS v10+ strict mode (StringValue type)
-        expiresIn:
-          (process.env.JWT_EXPIRES_IN as `${number}${"s" | "m" | "h" | "d"}`) ??
-          "7d",
-      },
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        secret: getJwtSecret(configService),
+        signOptions: {
+          expiresIn: getJwtExpiresIn(configService),
+        },
+      }),
     }),
   ],
 
