@@ -6,13 +6,17 @@ import {
   ParseIntPipe,
   Post,
   UploadedFile,
+  UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 
+import { JwtAuthGuard } from "../../../../auth/jwt-auth.guard";
+
 import { CardImageService } from "./card-image.service";
 
 @Controller("admin/products/phones/models/:modelId/card-image")
+@UseGuards(JwtAuthGuard)
 export class CardImageController {
   constructor(private readonly cardImageService: CardImageService) {}
 

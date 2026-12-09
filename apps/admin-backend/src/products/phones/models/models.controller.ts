@@ -8,7 +8,10 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from "@nestjs/common";
+
+import { JwtAuthGuard } from "../../../auth/jwt-auth.guard";
 
 import { ModelsService } from "./models.service";
 
@@ -18,6 +21,7 @@ import {
 } from "./dto";
 
 @Controller("products/phones/models")
+@UseGuards(JwtAuthGuard)
 export class ModelsController {
   constructor(
     private readonly modelsService: ModelsService,

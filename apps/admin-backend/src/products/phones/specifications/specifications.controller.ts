@@ -6,7 +6,10 @@ import {
   ParseIntPipe,
   Post,
   Put,
+  UseGuards,
 } from "@nestjs/common";
+
+import { JwtAuthGuard } from "../../../auth/jwt-auth.guard";
 
 import { SpecificationsService } from "./specifications.service";
 
@@ -16,6 +19,7 @@ import {
 } from "./dto";
 
 @Controller("products/phones/specifications")
+@UseGuards(JwtAuthGuard)
 export class SpecificationsController {
   constructor(
     private readonly specificationsService: SpecificationsService,
