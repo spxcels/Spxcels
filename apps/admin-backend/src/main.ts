@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ValidationPipe,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import cookieParser from "cookie-parser";
 import {
@@ -10,7 +11,10 @@ import {
 } from "express";
 
 import { AppModule } from "./app.module";
+import { validateCookieConfig } from "./auth/cookie.config";
 import { PrismaService } from "./prisma/prisma.service";
+import { getCorsOrigins } from "./security/cors.config";
+import { createOriginCheckMiddleware } from "./security/origin-check.middleware";
 
 async function bootstrap() {
   const app = await NestFactory.create(
@@ -19,6 +23,16 @@ async function bootstrap() {
       bodyParser: false,
     },
   );
+
+  const configService = app.get(ConfigService);
+
+  /* ==============================
+     Security Configuration
+  ============================== */
+
+  validateCookieConfig(configService);
+
+  const corsOrigins = getCorsOrigins(configService);
 
   /* ==============================
      Body Parsers
@@ -48,13 +62,26 @@ async function bootstrap() {
   ============================== */
 
   app.enableCors({
-    origin: [
-      "http://localhost:3001", // Public Website (Next.js)
-      "http://localhost:5173", // Admin Frontend (Vite)
-      "https://spxcel-admin-frontend.vercel.app",
-    ],
+    origin: corsOrigins,
     credentials: true,
+    methods: [
+      "GET",
+      "HEAD",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+    ],
+    allowedHeaders: [
+      "Content-Type",
+      "Accept",
+    ],
+    maxAge: 60 * 60 * 24,
   });
+
+  app.use(
+    createOriginCheckMiddleware(corsOrigins),
+  );
 
   /* ==============================
      Global Validation

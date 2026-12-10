@@ -31,3 +31,43 @@ export function getJwtExpiresIn(
     DEFAULT_JWT_EXPIRES_IN
   );
 }
+
+const DURATION_UNIT_MS: Record<"s" | "m" | "h" | "d", number> = {
+  s: 1000,
+  m: 1000 * 60,
+  h: 1000 * 60 * 60,
+  d: 1000 * 60 * 60 * 24,
+};
+
+/**
+ * Converts the configured JWT lifetime to milliseconds so cookie expiry
+ * cannot drift away from the token lifetime.
+ */
+export function getJwtExpiresInMs(
+  configService: ConfigService,
+): number {
+  const expiresIn = getJwtExpiresIn(configService);
+  const match = /^(\d+)([smhd])$/.exec(expiresIn);
+
+  if (!match) {
+    throw new Error(
+      'JWT_EXPIRES_IN must use a duration such as "30m", "12h", or "7d".',
+    );
+  }
+
+  const amount = Number(match[1]);
+  const unit = match[2] as "s" | "m" | "h" | "d";
+  const milliseconds = amount * DURATION_UNIT_MS[unit];
+
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount <= 0 ||
+    !Number.isSafeInteger(milliseconds)
+  ) {
+    throw new Error(
+      "JWT_EXPIRES_IN must represent a positive, finite duration.",
+    );
+  }
+
+  return milliseconds;
+}

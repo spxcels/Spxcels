@@ -11,11 +11,18 @@ import {
   Patch,
 } from "@nestjs/common";
 
+import { ConfigService } from "@nestjs/config";
+
 import type { Response } from "express";
 
 import { AuthService } from "./auth.service";
 import { PrismaService } from "../prisma/prisma.service";
 import { JwtAuthGuard } from "./jwt-auth.guard";
+import {
+  getCookieClearOptions,
+  getCookieName,
+  getCookieOptions,
+} from "./cookie.config";
 
 import type { AuthenticatedRequest } from "../types/auth-request";
 
@@ -59,6 +66,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
   ) {}
 
   /* =====================================================
@@ -107,30 +115,15 @@ export class AuthController {
     /* =================================================
        AUTH COOKIE
 
-       Local development:
-       Frontend → http://localhost:5173
-       Backend  → http://localhost:3000
-
-       SameSite=Lax allows the browser to
-       send the cookie correctly for this setup.
+       Cookie security is resolved from ConfigService so
+       local HTTP development and production HTTPS can use
+       different settings without changing this controller.
     ================================================= */
 
     res.cookie(
-      process.env.COOKIE_NAME ??
-        "spxcel_token",
+      getCookieName(this.configService),
       token,
-      {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: false,
-        maxAge:
-          1000 *
-          60 *
-          60 *
-          24 *
-          7,
-        path: "/",
-      },
+      getCookieOptions(this.configService),
     );
 
     return {
@@ -227,13 +220,8 @@ export class AuthController {
     res: Response,
   ) {
     res.clearCookie(
-      process.env.COOKIE_NAME ??
-        "spxcel_token",
-      {
-        sameSite: "lax",
-        secure: false,
-        path: "/",
-      },
+      getCookieName(this.configService),
+      getCookieClearOptions(this.configService),
     );
 
     return {
