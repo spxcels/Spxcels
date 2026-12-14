@@ -1,38 +1,46 @@
-import { prisma } from "../src";
+import {
+  EnvironmentConfigError,
+  getRequiredDatabaseUrl,
+  loadEnv,
+} from "./load-env";
 
-import seedAdmin from "./seeds/admin";
-import seedAdminConfig from "./seeds/adminConfig";
-import seedPhones from "./seeds/phones";
+loadEnv();
 
-async function main() {
-  console.log("🌱 Starting Prisma seed process...\n");
+async function main(): Promise<void> {
+  process.env.DATABASE_URL =
+    getRequiredDatabaseUrl();
+
+  const { prisma, disconnectPrisma } =
+    await import("../src");
+
+  const { default: seedApplicationData } =
+    await import("./seeds/application");
 
   try {
-    // --------------------------------------------------
-    // 1️⃣ Admin user
-    // --------------------------------------------------
-    console.log("🔐 Seeding admin...");
-    await seedAdmin(prisma);
+    console.log(
+      "🌱 Starting application data seed process...\n",
+    );
 
-    // --------------------------------------------------
-    // 2️⃣ Admin config
-    // --------------------------------------------------
-    console.log("⚙️ Seeding admin config...");
-    await seedAdminConfig(prisma);
+    console.log(
+      "ℹ️  Administrator bootstrap is separate; use `pnpm bootstrap:admin`.\n",
+    );
 
-    // --------------------------------------------------
-    // 3️⃣ Phone brands / phone base data
-    // --------------------------------------------------
-    console.log("📱 Seeding phone data...");
-    await seedPhones(prisma);
+    await seedApplicationData(prisma);
 
-    console.log("\n✅ All seeds executed successfully!");
-  } catch (error) {
-    console.error("\n❌ Seed process failed:", error);
-    process.exit(1);
+    console.log(
+      "\n✅ Application data seeded successfully!",
+    );
   } finally {
-    await prisma.$disconnect();
+    await disconnectPrisma();
   }
 }
 
-main();
+void main().catch((error: unknown) => {
+  const message =
+    error instanceof EnvironmentConfigError
+      ? error.message
+      : "Application data seed failed.";
+
+  console.error(`\n❌ ${message}`);
+  process.exitCode = 1;
+});

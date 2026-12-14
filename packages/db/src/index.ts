@@ -42,6 +42,17 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 /* ===============================
+   Script Shutdown Helper
+=============================== */
+export async function disconnectPrisma(): Promise<void> {
+  try {
+    await prisma.$disconnect();
+  } finally {
+    await pool.end();
+  }
+}
+
+/* ===============================
    EXPORTS
 =============================== */
 export default prisma;

@@ -10,9 +10,13 @@
     "dev": "pnpm -F web dev",
     "build": "pnpm -F web build",
     "lint": "pnpm -F web lint || true",
-    "prisma": "pnpm -F @spxcel/db prisma",
+    "prisma": "pnpm -F @spxcel/db exec prisma",
     "generate": "pnpm -F @spxcel/db generate",
     "migrate": "pnpm -F @spxcel/db migrate",
+    "migrate:dev": "pnpm -F @spxcel/db migrate:dev",
+    "migrate:deploy": "pnpm -F @spxcel/db migrate:deploy",
+    "seed": "pnpm -F @spxcel/db seed",
+    "bootstrap:admin": "pnpm -F @spxcel/db bootstrap:admin",
     "studio": "pnpm -F @spxcel/db studio"
   },
   "workspaces": [
