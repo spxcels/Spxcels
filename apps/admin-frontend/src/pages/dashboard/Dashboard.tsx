@@ -1,352 +1,330 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import {
+  Building2,
+  Images,
+  Plus,
+  RefreshCw,
+  Smartphone,
+} from "lucide-react";
 
-import { auto } from "@/api/auto";
+import { useAuth } from "@/context/AuthContext";
+import { useBrands } from "@/hooks/useBrands";
+import { useModels } from "@/hooks/useModels";
+import { getApiErrorMessage } from "@/lib/api-error";
+import {
+  ErrorState,
+  PageHeader,
+} from "@/components/ui";
 
-interface DashboardStats {
-  brands: number;
-  models: number;
-  admins: number;
-}
+import CatalogHealthCard from "./components/CatalogHealthCard";
+import DashboardLink from "./components/DashboardLink";
+import KpiCard from "./components/KpiCard";
+import ModelsByBrandCard from "./components/ModelsByBrandCard";
+import RecentlyUpdatedCard from "./components/RecentlyUpdatedCard";
 
-type IconName =
-  | "brands"
-  | "models"
-  | "admins";
+/*
+ * Both list endpoints currently return complete, unpaginated collections.
+ * The totals below intentionally use array length and hasCardImage /
+ * hasSpecifications flags. If pagination is introduced, these calculations
+ * must switch to server-provided totals.
+ */
 
-interface DashboardCard {
-  label: string;
-  value: number;
-  description: string;
-  icon: IconName;
-  route?: string;
-}
-
-function CardIcon({
-  name,
-}: {
-  name: IconName;
-}) {
-  const commonProps = {
-    width: 21,
-    height: 21,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-  };
-
-  switch (name) {
-    case "brands":
-      return (
-        <svg {...commonProps}>
-          <path d="M4 20V10" />
-          <path d="M10 20V4" />
-          <path d="M16 20v-7" />
-          <path d="M22 20V7" />
-        </svg>
-      );
-
-    case "models":
-      return (
-        <svg {...commonProps}>
-          <rect
-            x="5"
-            y="3"
-            width="14"
-            height="18"
-            rx="2"
-          />
-          <path d="M9 7h6" />
-          <path d="M9 17h6" />
-        </svg>
-      );
-
-    case "admins":
-      return (
-        <svg {...commonProps}>
-          <circle
-            cx="12"
-            cy="8"
-            r="3"
-          />
-          <path d="M5 20a7 7 0 0 1 14 0" />
-        </svg>
-      );
+function formatUpdatedTime(timestamp: number) {
+  if (!timestamp) {
+    return null;
   }
+
+  return new Intl.DateTimeFormat("en", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(timestamp));
 }
 
 export default function Dashboard() {
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const [stats, setStats] =
-    useState<DashboardStats>({
-      brands: 0,
-      models: 0,
-      admins: 0,
-    });
+  const brandsQuery = useBrands();
+  const modelsQuery = useModels();
 
-  const [loading, setLoading] =
-    useState(true);
+  const brands = brandsQuery.data ?? [];
+  const models = modelsQuery.data ?? [];
 
-  /* ==========================================
-     LOAD DASHBOARD STATS
-  ========================================== */
+  const brandsUnavailable =
+    brandsQuery.isError &&
+    brandsQuery.data === undefined;
 
-  useEffect(() => {
-    let mounted = true;
+  const modelsUnavailable =
+    modelsQuery.isError &&
+    modelsQuery.data === undefined;
 
-    const loadStats = async () => {
-      try {
-        const data = await auto.stats();
+  const bothUnavailable =
+    brandsUnavailable && modelsUnavailable;
 
-        if (!mounted) {
-          return;
-        }
+  const loading =
+    brandsQuery.isLoading || modelsQuery.isLoading;
 
-        setStats({
-          brands: Number(
-            data?.brands ?? 0,
-          ),
+  const refreshing =
+    (brandsQuery.isFetching ||
+      modelsQuery.isFetching) &&
+    !loading;
 
-          models: Number(
-            data?.models ?? 0,
-          ),
+  const hasStaleData =
+    (brandsQuery.isError &&
+      brandsQuery.data !== undefined) ||
+    (modelsQuery.isError &&
+      modelsQuery.data !== undefined);
 
-          admins: Number(
-            data?.admins ?? 0,
-          ),
-        });
-      } catch (error) {
-        console.error(
-          "Failed to load dashboard stats:",
-          error,
-        );
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
+  const brandsErrorMessage = getApiErrorMessage(
+    brandsQuery.error,
+    "Brand data could not be loaded.",
+  );
 
-    loadStats();
+  const modelsErrorMessage = getApiErrorMessage(
+    modelsQuery.error,
+    "Phone model data could not be loaded.",
+  );
 
-    return () => {
-      mounted = false;
-    };
-  }, []);
+  const lastUpdatedAt = Math.max(
+    brandsQuery.dataUpdatedAt || 0,
+    modelsQuery.dataUpdatedAt || 0,
+  );
 
-  /* ==========================================
-     DASHBOARD CARDS
-  ========================================== */
+  const updatedTime = formatUpdatedTime(lastUpdatedAt);
 
-  const cards: DashboardCard[] = [
-    {
-      label: "Total Brands",
-      value: stats.brands,
-      description: "Phone manufacturers",
-      route: "/admin/products/phones",
-      icon: "brands",
-    },
+  const adminName = user?.name?.trim();
 
-    {
-      label: "Total Models",
-      value: stats.models,
-      description: "Phone models in catalog",
-      route: "/admin/products/phones/models",
-      icon: "models",
-    },
+  const title = adminName
+    ? `Welcome back, ${adminName}`
+    : "Dashboard";
 
-    {
-      label: "Administrators",
-      value: stats.admins,
-      description: "Admin accounts",
-      icon: "admins",
-    },
-  ];
+  const description = user?.email
+    ? `Signed in as ${user.email}. Monitor catalog coverage and the content that still needs attention.`
+    : "Monitor catalog coverage and the content that still needs attention.";
 
-  /* ==========================================
-     CARD NAVIGATION
-  ========================================== */
+  const imageCount = models.filter(
+    (model) => model.hasCardImage,
+  ).length;
 
-  const handleCardClick = (
-    route?: string,
-  ) => {
-    if (!route) {
-      return;
-    }
+  const missingImageCount =
+    models.length - imageCount;
 
-    navigate(route);
+  const imageCoverage =
+    models.length > 0
+      ? Math.floor((imageCount / models.length) * 100)
+      : 0;
+
+  const statusText = loading
+    ? "Loading catalog data…"
+    : refreshing
+      ? "Updating catalog data…"
+      : brandsUnavailable || modelsUnavailable
+        ? "Some catalog data could not be loaded."
+        : hasStaleData
+          ? "Some catalog data could not refresh. Showing the last loaded values."
+          : updatedTime
+            ? `Catalog updated at ${updatedTime}`
+            : "Catalog data is ready.";
+
+  const statusDotClass = loading || refreshing
+    ? "bg-brand-500"
+    : brandsUnavailable || modelsUnavailable
+      ? "bg-negative-600"
+      : hasStaleData
+        ? "bg-caution-600"
+        : "bg-positive-600";
+
+  const retryBrands = () => {
+    void brandsQuery.refetch();
   };
 
+  const retryModels = () => {
+    void modelsQuery.refetch();
+  };
+
+  const refreshAll = () => {
+    void Promise.allSettled([
+      brandsQuery.refetch(),
+      modelsQuery.refetch(),
+    ]);
+  };
+
+  const combinedError = Array.from(
+    new Set(
+      [brandsErrorMessage, modelsErrorMessage].filter(
+        Boolean,
+      ),
+    ),
+  ).join("\n");
+
   return (
-    <div className="min-h-full pb-10 space-y-8">
-      {/* ========================================
-          PAGE HEADER
-      ======================================== */}
-
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">
-          Dashboard
-        </h1>
-
-        <p className="mt-1 text-sm text-zinc-500">
-          Overview of your Spexcel catalog and
-          administration system.
-        </p>
-      </div>
-
-      {/* ========================================
-          STAT CARDS
-      ======================================== */}
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {cards.map((card) => {
-          const isNavigable =
-            Boolean(card.route);
-
-          return (
-            <button
-              key={card.label}
-              type="button"
-              disabled={!isNavigable}
-              onClick={() =>
-                handleCardClick(
-                  card.route,
-                )
-              }
-              className={[
-                "group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-200",
-
-                isNavigable
-                  ? "cursor-pointer border-white/[0.08] bg-zinc-950/80 hover:-translate-y-0.5 hover:border-white/[0.14] hover:bg-zinc-900/90"
-                  : "cursor-default border-white/[0.06] bg-zinc-950/60",
-              ].join(" ")}
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Workspace overview"
+        title={title}
+        description={description}
+        actions={
+          <>
+            <DashboardLink
+              to="/admin/products/phones"
+              variant="secondary"
+              leftIcon={<Building2 size={16} />}
             >
-              {/* ==================================
-                  SUBTLE GLOW
-              ================================== */}
+              Manage brands
+            </DashboardLink>
 
-              <div
-                className={[
-                  "pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-opacity duration-200",
+            <DashboardLink
+              to="/admin/products/phones/models?new=1"
+              leftIcon={<Plus size={16} />}
+            >
+              New model
+            </DashboardLink>
+          </>
+        }
+      />
 
-                  isNavigable
-                    ? "bg-violet-500/[0.06] group-hover:bg-violet-500/[0.10]"
-                    : "bg-transparent",
-                ].join(" ")}
-              />
+      <div className="-mt-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="flex items-center gap-2 text-xs text-subtle"
+        >
+          <span
+            aria-hidden="true"
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusDotClass} ${
+              loading || refreshing
+                ? "motion-safe:animate-pulse"
+                : ""
+            }`}
+          />
 
-              <div className="relative">
-                {/* ==================================
-                    TOP ROW
-                ================================== */}
+          <span>{statusText}</span>
+        </div>
 
-                <div className="flex items-start justify-between">
-                  <div
-                    className={[
-                      "flex h-10 w-10 items-center justify-center rounded-xl border transition-colors",
+        <button
+          type="button"
+          onClick={refreshAll}
+          disabled={loading || refreshing}
+          aria-label="Refresh dashboard data"
+          aria-busy={refreshing || undefined}
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-subtle shadow-sm transition-colors duration-150 hover:bg-surface-muted hover:text-ink disabled:pointer-events-none disabled:opacity-60"
+        >
+          <RefreshCw
+            size={13}
+            aria-hidden="true"
+            className={
+              refreshing
+                ? "motion-safe:animate-spin"
+                : undefined
+            }
+          />
 
-                      isNavigable
-                        ? "border-white/[0.08] bg-white/[0.04] text-zinc-300 group-hover:border-violet-500/20 group-hover:bg-violet-500/10 group-hover:text-violet-300"
-                        : "border-white/[0.06] bg-white/[0.025] text-zinc-500",
-                    ].join(" ")}
-                  >
-                    <CardIcon
-                      name={card.icon}
-                    />
-                  </div>
-
-                  {/* Arrow only for clickable cards */}
-
-                  {isNavigable && (
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-zinc-700 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-zinc-400"
-                    >
-                      <path d="M5 12h14" />
-                      <path d="m13 6 6 6-6 6" />
-                    </svg>
-                  )}
-                </div>
-
-                {/* ==================================
-                    LABEL
-                ================================== */}
-
-                <p
-                  className={[
-                    "mt-5 text-sm font-medium",
-
-                    isNavigable
-                      ? "text-zinc-400"
-                      : "text-zinc-500",
-                  ].join(" ")}
-                >
-                  {card.label}
-                </p>
-
-                {/* ==================================
-                    NUMBER
-                ================================== */}
-
-                <div className="mt-1">
-                  {loading ? (
-                    <div className="h-10 w-20 animate-pulse rounded-lg bg-white/[0.06]" />
-                  ) : (
-                    <p className="text-4xl font-semibold tracking-tight text-white">
-                      {card.value.toLocaleString()}
-                    </p>
-                  )}
-                </div>
-
-                {/* ==================================
-                    DESCRIPTION
-                ================================== */}
-
-                <p className="mt-2 text-xs text-zinc-600">
-                  {card.description}
-                </p>
-
-                {/* ==================================
-                    BOTTOM ACTION
-                ================================== */}
-
-                <div className="mt-5 flex items-center justify-between border-t border-white/[0.06] pt-4">
-                  <span
-                    className={[
-                      "text-xs font-medium",
-
-                      isNavigable
-                        ? "text-zinc-500 transition-colors group-hover:text-zinc-300"
-                        : "text-zinc-700",
-                    ].join(" ")}
-                  >
-                    {isNavigable
-                      ? "View details"
-                      : "Overview"}
-                  </span>
-
-                  {isNavigable && (
-                    <span className="text-xs transition-colors text-zinc-700 group-hover:text-violet-400">
-                      →
-                    </span>
-                  )}
-                </div>
-              </div>
-            </button>
-          );
-        })}
+          {refreshing ? "Refreshing" : "Refresh"}
+        </button>
       </div>
+
+      {bothUnavailable ? (
+        <ErrorState
+          title="Could not load the dashboard"
+          description={combinedError}
+          onRetry={refreshAll}
+          retrying={refreshing}
+        />
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <KpiCard
+              label="Total brands"
+              value={brands.length.toLocaleString()}
+              caption={
+                brands.length === 0
+                  ? "Add your first brand to get started"
+                  : "Manufacturers in the catalog"
+              }
+              to="/admin/products/phones"
+              icon={Building2}
+              tone="brand"
+              loading={brandsQuery.isLoading}
+              unavailable={brandsUnavailable}
+            />
+
+            <KpiCard
+              label="Total phone models"
+              value={models.length.toLocaleString()}
+              caption={
+                models.length === 0
+                  ? "Create your first phone model"
+                  : "Models across every brand"
+              }
+              to="/admin/products/phones/models"
+              icon={Smartphone}
+              tone="sky"
+              loading={modelsQuery.isLoading}
+              unavailable={modelsUnavailable}
+            />
+
+            <KpiCard
+              label="Card images ready"
+              value={imageCount.toLocaleString()}
+              caption={
+                models.length === 0
+                  ? "No phone models to assess"
+                  : `${missingImageCount.toLocaleString()} missing · ${imageCoverage}% coverage`
+              }
+              to="/admin/products/phones/images"
+              icon={Images}
+              tone="emerald"
+              loading={modelsQuery.isLoading}
+              unavailable={modelsUnavailable}
+              progress={
+                models.length > 0
+                  ? {
+                      value: imageCoverage,
+                      label: `Card image coverage: ${imageCoverage}%`,
+                    }
+                  : undefined
+              }
+            />
+          </div>
+
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            <ModelsByBrandCard
+              brands={brands}
+              loading={brandsQuery.isLoading}
+              error={
+                brandsUnavailable
+                  ? brandsErrorMessage
+                  : null
+              }
+              onRetry={retryBrands}
+              retrying={brandsQuery.isFetching}
+            />
+
+            <CatalogHealthCard
+              models={models}
+              loading={modelsQuery.isLoading}
+              error={
+                modelsUnavailable
+                  ? modelsErrorMessage
+                  : null
+              }
+              onRetry={retryModels}
+              retrying={modelsQuery.isFetching}
+            />
+          </div>
+
+          <RecentlyUpdatedCard
+            models={models}
+            loading={modelsQuery.isLoading}
+            error={
+              modelsUnavailable
+                ? modelsErrorMessage
+                : null
+            }
+            onRetry={retryModels}
+            retrying={modelsQuery.isFetching}
+          />
+        </>
+      )}
     </div>
   );
 }
