@@ -1,10 +1,3 @@
-import { IsString, MinLength } from "class-validator";
-
-export class ChangePasswordDto {
-  @IsString()
-  oldPassword!: string;
-
-  @IsString()
-  @MinLength(6)
-  newPassword!: string;
-}
+// Kept as a re-export so existing imports from the admin DTO barrel keep
+// using the exact same password policy as the authentication endpoint.
+export { ChangePasswordDto } from "../../auth/dto/change-password.dto";
