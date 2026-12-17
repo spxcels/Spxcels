@@ -122,3 +122,14 @@ export function logout(): Promise<boolean> {
 
   return request;
 }
+
+export async function changePassword(
+  oldPassword: string,
+  newPassword: string,
+): Promise<{ ok: true }> {
+  await api.patch("/auth/change-password", {
+    oldPassword,
+    newPassword,
+  });
+  return { ok: true };
+}

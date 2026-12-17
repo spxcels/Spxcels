@@ -8,8 +8,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
-import { auto } from "@/api/auto";
-import { AuthResponseError } from "@/api/auth";
+import { AuthResponseError, changePassword } from "@/api/auth";
 import {
   Badge,
   Button,
@@ -97,7 +96,7 @@ export default function SecuritySettings() {
 
     try {
       setLoading(true);
-      await auto.changePassword(
+      await changePassword(
         oldPassword,
         newPassword,
       );
