@@ -4,17 +4,20 @@ import type {
 } from "react";
 
 import clsx from "clsx";
+import { Loader2 } from "lucide-react";
 
 type ButtonVariant =
   | "primary"
   | "secondary"
+  | "soft"
   | "ghost"
   | "danger";
 
 type ButtonSize =
   | "sm"
   | "md"
-  | "lg";
+  | "lg"
+  | "icon";
 
 type ButtonProps =
   ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -33,26 +36,31 @@ type ButtonProps =
     fullWidth?: boolean;
   };
 
-const variantClasses = {
+const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-violet-600 text-white hover:bg-violet-500 border border-violet-600",
+    "border border-transparent bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-700",
 
   secondary:
-    "bg-zinc-900 text-zinc-200 border border-zinc-800 hover:bg-zinc-800",
+    "border border-line bg-surface text-ink-soft shadow-sm hover:bg-surface-muted hover:text-ink active:bg-surface-strong",
+
+  soft:
+    "border border-transparent bg-brand-50 text-brand-700 hover:bg-brand-100 active:bg-brand-200",
 
   ghost:
-    "bg-transparent text-zinc-400 hover:bg-zinc-900 hover:text-white",
+    "border border-transparent text-subtle hover:bg-surface-strong hover:text-ink active:bg-surface-strong",
 
   danger:
-    "bg-red-600 text-white hover:bg-red-500 border border-red-600",
+    "border border-transparent bg-negative-600 text-white shadow-sm hover:bg-negative-700 active:bg-negative-700",
 };
 
-const sizeClasses = {
-  sm: "h-8 px-3 text-xs",
+const sizeClasses: Record<ButtonSize, string> = {
+  sm: "h-8 rounded-lg px-3 text-xs",
 
-  md: "h-9 px-4 text-sm",
+  md: "h-10 rounded-control px-4 text-sm",
 
-  lg: "h-10 px-5 text-sm",
+  lg: "h-11 rounded-control px-5 text-sm",
+
+  icon: "h-10 w-10 rounded-control",
 };
 
 export default function Button({
@@ -78,10 +86,12 @@ export default function Button({
 }: ButtonProps) {
   return (
     <button
+      {...props}
       disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all duration-200",
-        "focus:outline-none focus:ring-2 focus:ring-violet-500/40",
+        "inline-flex shrink-0 items-center justify-center gap-2 font-semibold transition-colors duration-150",
+        "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100",
         "disabled:pointer-events-none disabled:opacity-50",
 
         variantClasses[variant],
@@ -92,11 +102,18 @@ export default function Button({
 
         className,
       )}
-      {...props}
     >
-      {leftIcon}
+      {loading ? (
+        <Loader2
+          size={16}
+          className="animate-spin"
+          aria-hidden="true"
+        />
+      ) : (
+        leftIcon
+      )}
 
-      {loading ? "Loading..." : children}
+      {children}
 
       {!loading && rightIcon}
     </button>

@@ -11,6 +11,8 @@ type CardProps = {
   actions?: ReactNode;
 
   className?: string;
+
+  bodyClassName?: string;
 };
 
 export default function Card({
@@ -19,43 +21,40 @@ export default function Card({
   description,
   actions,
   className,
+  bodyClassName,
 }: CardProps) {
   return (
     <section
       className={clsx(
-        "overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 shadow-sm",
+        "overflow-hidden rounded-card border border-line bg-surface shadow-card",
         className,
       )}
     >
       {(title || description || actions) && (
-        <header className="flex items-start justify-between gap-4 px-5 py-4 border-b border-zinc-800">
-
+        <header className="flex flex-col gap-3 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="min-w-0">
-
             {title && (
-              <h2 className="text-base font-semibold text-zinc-100">
+              <h2 className="text-base font-semibold tracking-tight text-ink">
                 {title}
               </h2>
             )}
 
             {description && (
-              <p className="mt-1 text-sm text-zinc-500">
+              <p className="mt-1 text-sm leading-6 text-subtle">
                 {description}
               </p>
             )}
-
           </div>
 
           {actions && (
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
               {actions}
             </div>
           )}
-
         </header>
       )}
 
-      <div className="p-5">
+      <div className={clsx("p-5 sm:p-6", bodyClassName)}>
         {children}
       </div>
     </section>

@@ -7,7 +7,8 @@ type BadgeVariant =
   | "warning"
   | "danger"
   | "info"
-  | "purple";
+  | "purple"
+  | "outline";
 
 type BadgeProps = {
   children: ReactNode;
@@ -15,37 +16,44 @@ type BadgeProps = {
   variant?: BadgeVariant;
 
   className?: string;
+
+  title?: string;
 };
 
-const variants = {
+const variants: Record<BadgeVariant, string> = {
   default:
-    "bg-zinc-800 text-zinc-300 border-zinc-700",
+    "border-slate-200 bg-slate-100 text-slate-600",
 
   success:
-    "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    "border-emerald-200 bg-emerald-50 text-emerald-700",
 
   warning:
-    "bg-amber-500/10 text-amber-400 border-amber-500/20",
+    "border-amber-200 bg-amber-50 text-amber-700",
 
   danger:
-    "bg-red-500/10 text-red-400 border-red-500/20",
+    "border-red-200 bg-red-50 text-red-700",
 
   info:
-    "bg-sky-500/10 text-sky-400 border-sky-500/20",
+    "border-sky-200 bg-sky-50 text-sky-700",
 
   purple:
-    "bg-violet-500/10 text-violet-400 border-violet-500/20",
+    "border-indigo-200 bg-indigo-50 text-indigo-700",
+
+  outline:
+    "border-slate-200 bg-white text-slate-600",
 };
 
 export default function Badge({
   children,
   variant = "default",
   className,
+  title,
 }: BadgeProps) {
   return (
     <span
+      title={title}
       className={clsx(
-        "inline-flex items-center rounded-md border px-2 py-1 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold leading-none",
         variants[variant],
         className,
       )}

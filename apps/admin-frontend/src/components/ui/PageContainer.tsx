@@ -27,8 +27,7 @@ export default function PageContainer({
   return (
     <section
       className={clsx(
-        "w-full",
-        "mx-auto",
+        "mx-auto w-full",
         sizes[size],
         "space-y-6",
         className,

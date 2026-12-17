@@ -1,31 +1,63 @@
+import { useState } from "react";
+import {
+  Outlet,
+  useLocation,
+} from "react-router-dom";
+
 import Sidebar from "./Sidebar";
-import Navbar from "./Topbar";
-import { Outlet } from "react-router-dom";
+import Topbar from "./Topbar";
+
+const COLLAPSE_KEY = "spxcel.sidebar.collapsed";
 
 export default function AdminLayout() {
+  const location = useLocation();
+
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem(COLLAPSE_KEY) === "true",
+  );
+
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
+
+  const toggleCollapsed = () => {
+    setCollapsed((value) => {
+      const next = !value;
+      localStorage.setItem(
+        COLLAPSE_KEY,
+        String(next),
+      );
+      return next;
+    });
+  };
+
   return (
-    <div className="flex h-screen overflow-hidden bg-zinc-950 text-zinc-100">
+    <div className="flex h-dvh overflow-hidden bg-app text-ink">
+      <Sidebar
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onToggleCollapsed={toggleCollapsed}
+        onCloseMobile={() =>
+          setMobileOpen(false)
+        }
+      />
 
-      {/* SIDEBAR */}
-      <aside className="h-full shrink-0">
-        <Sidebar />
-      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Topbar
+          onOpenMobile={() =>
+            setMobileOpen(true)
+          }
+        />
 
-      {/* MAIN */}
-      <div className="flex flex-col flex-1 min-w-0">
-
-        {/* TOPBAR */}
-        <div className="border-b shrink-0 border-zinc-900 bg-zinc-950">
-          <Navbar />
-        </div>
-
-        {/* CONTENT */}
-        <main className="flex-1 px-5 py-5 overflow-y-auto bg-zinc-950">
-          <div className="mx-auto max-w-7xl">
-            <Outlet />
+        <main className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <div
+              key={location.pathname}
+              className="animate-fade-in"
+            >
+              <Outlet />
+            </div>
           </div>
         </main>
-
       </div>
     </div>
   );

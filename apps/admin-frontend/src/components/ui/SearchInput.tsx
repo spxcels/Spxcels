@@ -25,40 +25,35 @@ export default function SearchInput({
 
   return (
     <div className="relative w-full">
-
-      {/* SEARCH ICON */}
-
       <Search
         size={16}
-        className="absolute -translate-y-1/2 left-3 top-1/2 text-zinc-500"
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint"
+        aria-hidden="true"
       />
-
-      {/* INPUT */}
 
       <input
+        {...props}
         value={value}
         className={clsx(
-          "h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-10 pr-10 text-sm text-zinc-100 outline-none transition",
-          "placeholder:text-zinc-500",
-          "focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20",
+          "h-10 w-full rounded-control border border-line bg-surface pl-10 pr-10 text-sm text-ink shadow-sm outline-none transition",
+          "placeholder:text-faint",
+          "hover:border-line-strong",
+          "focus:border-brand-500 focus:ring-4 focus:ring-brand-100",
           className,
         )}
-        placeholder="Search..."
-        {...props}
+        placeholder={props.placeholder ?? "Search..."}
       />
 
-      {/* CLEAR */}
-
-      {hasValue && (
+      {hasValue && onClear && (
         <button
           type="button"
           onClick={onClear}
-          className="absolute flex items-center justify-center w-6 h-6 transition -translate-y-1/2 rounded-md right-2 top-1/2 text-zinc-500 hover:bg-zinc-800 hover:text-white"
+          aria-label="Clear search"
+          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-faint transition hover:bg-surface-strong hover:text-ink"
         >
           <X size={14} />
         </button>
       )}
-
     </div>
   );
 }

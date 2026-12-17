@@ -1,18 +1,20 @@
 export default function LoadingScreen() {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950">
-      <div className="relative flex items-center justify-center w-24 h-24">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-app">
+      <div className="flex flex-col items-center gap-5">
+        <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold text-white shadow-lg shadow-brand-600/20">
+          S
+          <span className="absolute -inset-2 animate-ping rounded-2xl border border-brand-300 opacity-30" />
+        </div>
 
-        {/* Circle */}
-        <div className="absolute w-24 h-24 border-2 rounded-full border-violet-500 animate-ping opacity-30" />
-
-        <div className="absolute w-24 h-24 border rounded-full border-violet-500/50" />
-
-        {/* Logo */}
-        <span className="text-3xl font-black tracking-widest text-violet-500 animate-pulse">
-          Spx
-        </span>
-
+        <div className="space-y-1 text-center">
+          <p className="text-sm font-semibold text-ink">
+            Loading workspace
+          </p>
+          <p className="text-xs text-subtle">
+            Restoring your admin session…
+          </p>
+        </div>
       </div>
     </div>
   );

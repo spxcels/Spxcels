@@ -1,218 +1,238 @@
-import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import clsx from "clsx";
 import {
-  Menu,
-  X,
-  ChevronLeft,
-  ChevronRight,
-  LayoutDashboard,
-  Smartphone,
-  Laptop,
-  PcCase,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
+  X,
 } from "lucide-react";
 
-export default function Sidebar() {
-  const location = useLocation();
+import { adminNavGroups } from "./navigation";
 
-  const [open, setOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(true);
-  const [hovered, setHovered] = useState(false);
+type SidebarProps = {
+  collapsed: boolean;
+  mobileOpen: boolean;
+  onToggleCollapsed: () => void;
+  onCloseMobile: () => void;
+};
 
-  const expanded = !collapsed || hovered;
-
-  const isActive = (path: string) =>
-    location.pathname === path ||
-    location.pathname.startsWith(path + "/");
-
+function matchesNavPath(
+  pathname: string,
+  to: string,
+) {
   return (
-    <>
-      {/* MOBILE HEADER */}
-      <div className="flex items-center justify-between p-4 border-b md:hidden border-zinc-800 bg-zinc-950">
-        <h1 className="text-lg font-bold tracking-wide text-white">
-          SPXCEL
-        </h1>
-
-        <button
-          onClick={() => setOpen(true)}
-          className="p-2 rounded-lg hover:bg-zinc-800"
-        >
-          <Menu size={22} />
-        </button>
-      </div>
-
-      {/* MOBILE BACKDROP */}
-      {open && (
-        <div
-          onClick={() => setOpen(false)}
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
-        />
-      )}
-
-      {/* SIDEBAR */}
-      <aside
-        onMouseEnter={() => {
-          if (collapsed) setHovered(true);
-        }}
-        onMouseLeave={() => {
-          if (collapsed) setHovered(false);
-        }}
-        className={`
-          fixed md:sticky top-0 left-0 z-50
-          flex flex-col h-screen
-          border-r border-zinc-800
-          bg-zinc-950
-          transition-all duration-300
-
-          ${
-            open
-              ? "translate-x-0"
-              : "-translate-x-full md:translate-x-0"
-          }
-
-          ${expanded ? "md:w-64" : "md:w-20"}
-          w-64
-        `}
-      >
-        {/* HEADER */}
-        <div className="flex items-center justify-between p-4 border-b border-zinc-800">
-          {expanded ? (
-            <div>
-              <h1 className="text-lg font-bold tracking-wide text-white">
-                SPXCEL
-              </h1>
-
-              <p className="text-xs text-zinc-500">
-                Admin Panel
-              </p>
-            </div>
-          ) : (
-            <div className="flex items-center justify-center w-full">
-              <span className="text-lg font-bold text-violet-400">
-                S
-              </span>
-            </div>
-          )}
-
-          {expanded && (
-            <button
-              onClick={() => setCollapsed(!collapsed)}
-              className="items-center justify-center hidden w-8 h-8 text-white transition-all duration-200 rounded-lg shadow-lg  md:flex bg-violet-600 shadow-violet-950/40 hover:bg-violet-500"
-            >
-              {collapsed ? (
-                <ChevronRight size={18} />
-              ) : (
-                <ChevronLeft size={18} />
-              )}
-            </button>
-          )}
-
-          <button
-            onClick={() => setOpen(false)}
-            className="p-2 rounded-lg md:hidden hover:bg-zinc-800"
-          >
-            <X size={20} />
-          </button>
-        </div>
-
-        {/* NAVIGATION */}
-        <nav className="flex flex-col flex-1 p-3">
-          <NavItem
-            to="/admin/dashboard"
-            label="Dashboard"
-            icon={<LayoutDashboard size={18} />}
-            active={isActive("/admin/dashboard")}
-            collapsed={!expanded}
-            onClick={() => setOpen(false)}
-          />
-
-          <NavItem
-            to="/admin/products/phones"
-            label="Phones"
-            icon={<Smartphone size={18} />}
-            active={isActive("/admin/products/phones")}
-            collapsed={!expanded}
-            onClick={() => setOpen(false)}
-          />
-
-          <NavItem
-            to="/admin/products/laptops"
-            label="Laptops"
-            icon={<Laptop size={18} />}
-            active={isActive("/admin/products/laptops")}
-            collapsed={!expanded}
-            onClick={() => setOpen(false)}
-          />
-
-          <NavItem
-            to="/admin/products/pcs"
-            label="PC Parts"
-            icon={<PcCase size={18} />}
-            active={isActive("/admin/products/pcs")}
-            collapsed={!expanded}
-            onClick={() => setOpen(false)}
-          />
-
-          <div className="pt-4 mt-auto border-t border-zinc-800">
-            <NavItem
-              to="/admin/settings/account"
-              label="Settings"
-              icon={<Settings size={18} />}
-              active={isActive("/admin/settings")}
-              collapsed={!expanded}
-              onClick={() => setOpen(false)}
-            />
-          </div>
-        </nav>
-      </aside>
-    </>
+    pathname === to ||
+    pathname.startsWith(`${to}/`)
   );
 }
 
-function NavItem({
-  to,
-  label,
-  icon,
-  active,
+export default function Sidebar({
   collapsed,
-  onClick,
-}: {
-  to: string;
-  label: string;
-  icon: React.ReactNode;
-  active: boolean;
-  collapsed: boolean;
-  onClick?: () => void;
-}) {
+  mobileOpen,
+  onToggleCollapsed,
+  onCloseMobile,
+}: SidebarProps) {
+  const location = useLocation();
+
+  const settingsSectionActive = matchesNavPath(
+    location.pathname,
+    "/admin/settings",
+  );
+
   return (
-    <Link
-      to={to}
-      onClick={onClick}
-      title={collapsed ? label : ""}
-      className={`
-        flex items-center gap-3
-        px-3 py-3
-        rounded-xl
-        transition-all duration-200
-
-        ${
-          active
-            ? "bg-violet-600 text-white shadow-lg shadow-violet-950/30"
-            : "text-zinc-400 hover:bg-zinc-900 hover:text-white"
-        }
-
-        ${collapsed ? "justify-center" : ""}
-      `}
-    >
-      <span className="shrink-0">
-        {icon}
-      </span>
-
-      {!collapsed && (
-        <span className="text-sm font-medium">
-          {label}
-        </span>
+    <>
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close navigation"
+          onClick={onCloseMobile}
+          className="animate-overlay-in fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] lg:hidden"
+        />
       )}
-    </Link>
+
+      <aside
+        className={clsx(
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[280px] max-w-[85vw] flex-col border-r border-line bg-surface transition-[transform,width] duration-200 ease-out lg:static lg:z-auto lg:shrink-0 lg:translate-x-0",
+          mobileOpen
+            ? "translate-x-0"
+            : "-translate-x-full",
+          collapsed ? "lg:w-[84px]" : "lg:w-[268px]",
+        )}
+      >
+        <div className="flex h-16 items-center gap-3 border-b border-line px-4">
+          <Link
+            to="/admin/dashboard"
+            onClick={onCloseMobile}
+            className="flex min-w-0 items-center gap-3"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-sm font-bold text-white shadow-sm shadow-brand-600/25">
+              S
+            </span>
+
+            <span
+              className={clsx(
+                "min-w-0",
+                collapsed && "lg:hidden",
+              )}
+            >
+              <span className="block truncate text-[15px] font-semibold tracking-tight text-ink">
+                SpXcel
+              </span>
+              <span className="block truncate text-[11px] font-medium uppercase tracking-[0.12em] text-faint">
+                Admin console
+              </span>
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Close navigation"
+            className="ml-auto flex h-9 w-9 items-center justify-center rounded-lg text-faint transition hover:bg-surface-strong hover:text-ink lg:hidden"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-4">
+          {adminNavGroups.map((group) => (
+            <div
+              key={group.label}
+              className="mb-1"
+            >
+              <p
+                className={clsx(
+                  "px-3 pb-2 pt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-faint",
+                  collapsed && "lg:hidden",
+                )}
+              >
+                {group.label}
+              </p>
+
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = item.isActive(
+                    location.pathname,
+                  );
+
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={onCloseMobile}
+                      title={
+                        collapsed
+                          ? item.label
+                          : undefined
+                      }
+                      aria-current={
+                        active ? "page" : undefined
+                      }
+                      className={clsx(
+                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-150",
+                        active
+                          ? "bg-brand-50 font-semibold text-brand-700"
+                          : "font-medium text-subtle hover:bg-surface-strong hover:text-ink",
+                        collapsed &&
+                          "lg:justify-center lg:px-0",
+                      )}
+                    >
+                      <Icon
+                        size={18}
+                        strokeWidth={
+                          active ? 2.1 : 1.8
+                        }
+                        className={clsx(
+                          "shrink-0",
+                          active
+                            ? "text-brand-600"
+                            : "text-faint",
+                        )}
+                      />
+
+                      <span
+                        className={clsx(
+                          "truncate",
+                          collapsed && "lg:hidden",
+                        )}
+                      >
+                        {item.label}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="border-t border-line p-3">
+          <Link
+            to="/admin/settings"
+            onClick={onCloseMobile}
+            title={collapsed ? "Settings" : undefined}
+            aria-current={
+              location.pathname === "/admin/settings"
+                ? "page"
+                : undefined
+            }
+            className={clsx(
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
+              settingsSectionActive
+                ? "bg-brand-50 font-semibold text-brand-700"
+                : "font-medium text-subtle hover:bg-surface-strong hover:text-ink",
+              collapsed &&
+                "lg:justify-center lg:px-0",
+            )}
+          >
+            <Settings
+              size={18}
+              strokeWidth={
+                settingsSectionActive ? 2.1 : 1.8
+              }
+              className={clsx(
+                "shrink-0",
+                settingsSectionActive
+                  ? "text-brand-600"
+                  : "text-faint",
+              )}
+            />
+
+            <span
+              className={clsx(
+                "truncate",
+                collapsed && "lg:hidden",
+              )}
+            >
+              Settings
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            className={clsx(
+              "mt-2 hidden w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-subtle transition hover:bg-surface-strong hover:text-ink lg:flex",
+              collapsed && "justify-center px-0",
+            )}
+            aria-label={
+              collapsed
+                ? "Expand sidebar"
+                : "Collapse sidebar"
+            }
+          >
+            {collapsed ? (
+              <PanelLeftOpen size={17} />
+            ) : (
+              <>
+                <PanelLeftClose size={17} />
+                <span>Collapse sidebar</span>
+              </>
+            )}
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

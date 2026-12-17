@@ -1,10 +1,17 @@
+import type { ReactNode } from "react";
+import clsx from "clsx";
 import { PackagePlus } from "lucide-react";
+
+import Button from "./Button";
 
 type EmptyStateProps = {
   title?: string;
   description?: string;
   buttonText?: string;
   onAction?: () => void;
+  icon?: ReactNode;
+  action?: ReactNode;
+  className?: string;
 };
 
 export default function EmptyState({
@@ -12,49 +19,40 @@ export default function EmptyState({
   description = "Start by creating your first brand and adding phone models.",
   buttonText = "New Brand",
   onAction,
+  icon,
+  action,
+  className,
 }: EmptyStateProps) {
   return (
     <div
-      className="
-        flex
-        min-h-[420px]
-        flex-col
-        items-center
-        justify-center
-        rounded-2xl
-        border
-        border-dashed
-        border-zinc-800
-        bg-zinc-900/40
-        px-8
-        text-center
-      "
+      className={clsx(
+        "flex min-h-[340px] flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-surface/70 px-6 py-12 text-center sm:px-10",
+        className,
+      )}
     >
-      {/* Icon */}
-      <div
-        className="flex items-center justify-center w-16 h-16 mb-6  rounded-2xl bg-violet-600/10 text-violet-400"
-      >
-        <PackagePlus size={30} />
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+        {icon ?? <PackagePlus size={28} />}
       </div>
 
-      {/* Title */}
-      <h2 className="text-2xl font-semibold text-white">
+      <h2 className="mt-5 text-xl font-semibold tracking-tight text-ink">
         {title}
       </h2>
 
-      {/* Description */}
-      <p className="max-w-md mt-3 text-sm leading-6 text-zinc-400">
+      <p className="mt-2 max-w-md text-sm leading-6 text-subtle">
         {description}
       </p>
 
-      {/* Action */}
-      {onAction && (
-        <button
-          onClick={onAction}
-          className="px-6 py-3 mt-8 text-sm font-medium text-white transition-all duration-200  rounded-xl bg-violet-600 hover:bg-violet-500 hover:shadow-lg hover:shadow-violet-950/30"
-        >
-          {buttonText}
-        </button>
+      {action ? (
+        <div className="mt-6">{action}</div>
+      ) : (
+        onAction && (
+          <Button
+            className="mt-6"
+            onClick={onAction}
+          >
+            {buttonText}
+          </Button>
+        )
       )}
     </div>
   );

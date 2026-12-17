@@ -50,18 +50,23 @@ import PCsPage from "@/pages/products/pc-parts";
 
 import BrandsPage from "@/pages/products/phones/brands";
 import ModelsPage from "@/pages/products/phones/models";
+import PhoneImagesPage from "@/pages/products/phones/images";
 import PhoneEditorPage from "@/pages/products/phones/editor";
 import BasicInfoPage from "@/pages/products/phones/basic-info";
 import SpecOrganizerPage from "@/pages/products/phones/spec-organizer";
 import PhoneCardImagePage from "@/pages/products/phones/card-image";
-import PhoneMedia from "@/pages/products/phones/media/PhoneMedia";
-import AffiliateManager from "@/pages/products/phones/affiliates/AffiliateManager";
+
+/* ============================================
+   ACCOUNT
+============================================ */
+
+import UserProfilePage from "@/pages/user-profile";
 
 /* ============================================
    SETTINGS
 ============================================ */
 
-import AccountProfile from "@/pages/settings/account";
+import SettingsOverview from "@/pages/settings/SettingsOverview";
 import SecuritySettings from "@/pages/settings/SecuritySettings";
 import DatabaseSettings from "@/pages/settings/DatabaseSettings";
 
@@ -130,6 +135,15 @@ export default function App() {
           />
 
           {/* ============================================
+              ACCOUNT
+          ============================================ */}
+
+          <Route
+            path="user-profile"
+            element={<UserProfilePage />}
+          />
+
+          {/* ============================================
               PHONE MODULE
           ============================================ */}
 
@@ -141,6 +155,11 @@ export default function App() {
           <Route
             path="products/phones/models"
             element={<ModelsPage />}
+          />
+
+          <Route
+            path="products/phones/images"
+            element={<PhoneImagesPage />}
           />
 
           {/* New phone model starts from the shared
@@ -173,16 +192,6 @@ export default function App() {
             element={<PhoneCardImagePage />}
           />
 
-          <Route
-            path="products/phones/model/:modelId/media"
-            element={<PhoneMedia />}
-          />
-
-          <Route
-            path="products/phones/model/:modelId/affiliates"
-            element={<AffiliateManager />}
-          />
-
           {/* ============================================
               OTHER PRODUCTS
           ============================================ */}
@@ -201,20 +210,37 @@ export default function App() {
               SETTINGS
           ============================================ */}
 
-          <Route
-            path="settings/account"
-            element={<AccountProfile />}
-          />
+          <Route path="settings">
+            {/* /admin/settings has its own overview page.
+                Each settings subpage also has its own nested
+                route and component. */}
+            <Route
+              index
+              element={<SettingsOverview />}
+            />
 
-          <Route
-            path="settings/security"
-            element={<SecuritySettings />}
-          />
+            {/* The profile moved to its own page. Keep the old
+                settings URL working for existing bookmarks. */}
+            <Route
+              path="account"
+              element={
+                <Navigate
+                  to="/admin/user-profile"
+                  replace
+                />
+              }
+            />
 
-          <Route
-            path="settings/database"
-            element={<DatabaseSettings />}
-          />
+            <Route
+              path="security"
+              element={<SecuritySettings />}
+            />
+
+            <Route
+              path="database"
+              element={<DatabaseSettings />}
+            />
+          </Route>
         </Route>
 
         {/* FALLBACK */}
@@ -230,7 +256,13 @@ export default function App() {
         />
       </Routes>
 
-      <Toaster />
+      <Toaster
+        position="top-right"
+        theme="light"
+        richColors
+        closeButton
+        duration={3500}
+      />
     </AuthProvider>
   );
 }

@@ -1,83 +1,218 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import clsx from "clsx";
+import { toast } from "sonner";
+import {
+  ChevronDown,
+  LogOut,
+} from "lucide-react";
+
 import { useAuth } from "@/context/AuthContext";
 import { userMenuConfig } from "./menu.config";
 
-export default function AvatarMenu() {
-  const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
-  const { logout } = useAuth();
+function initials(
+  name: string | undefined,
+  email: string | undefined,
+) {
+  const source = name?.trim() || email || "A";
+  const parts = source.split(/[\s@._-]+/).filter(Boolean);
+
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
+
+function AvatarVisual({
+  src,
+  name,
+  email,
+  className,
+}: {
+  src: string | null | undefined;
+  name: string | undefined;
+  email: string | undefined;
+  className: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        onError={() => setFailed(true)}
+        className={clsx(
+          "shrink-0 rounded-full object-cover",
+          className,
+        )}
+      />
+    );
+  }
 
   return (
-    <div className="relative">
-      {/* Avatar button */}
-      <button
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center justify-center text-sm font-semibold text-white bg-gray-800 rounded-full w-9 h-9 dark:bg-zinc-700"
-      >
-        A
-      </button>
-
-      {open && (
-        <div className="absolute right-0 z-50 w-56 mt-2 bg-white border rounded-lg shadow-lg dark:bg-zinc-900 dark:border-zinc-800">
-          {/* MAIN */}
-          <div className="py-1">
-            {userMenuConfig.main.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => {
-                  navigate(item.href);
-                  setOpen(false);
-                }}
-                className="w-full px-4 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-zinc-800"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <Divider />
-
-          {/* SETTINGS */}
-          <div className="py-1">
-            <p className="px-4 py-1 text-xs text-gray-500 uppercase">
-              Settings
-            </p>
-
-            {userMenuConfig.settings.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => {
-                  navigate(item.href);
-                  setOpen(false);
-                }}
-                className="w-full px-4 py-2 text-sm text-left hover:bg-gray-100 dark:hover:bg-zinc-800"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <Divider />
-
-          {/* LOGOUT */}
-          <button
-            onClick={() => {
-              setOpen(false);
-              logout();
-            }}
-            className="w-full px-4 py-2 text-sm text-left text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-          >
-            Logout
-          </button>
-        </div>
+    <span
+      aria-hidden="true"
+      className={clsx(
+        "flex shrink-0 items-center justify-center rounded-full bg-brand-50 font-semibold text-brand-700",
+        className,
       )}
-    </div>
+    >
+      {initials(name, email)}
+    </span>
   );
 }
 
-function Divider() {
+export default function AvatarMenu() {
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const handlePointerDown = (
+      event: MouseEvent,
+    ) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(
+          event.target as Node,
+        )
+      ) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (
+      event: KeyboardEvent,
+    ) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handlePointerDown,
+    );
+
+    window.addEventListener(
+      "keydown",
+      handleKeyDown,
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handlePointerDown,
+      );
+
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown,
+      );
+    };
+  }, [open]);
+
+  const handleLogout = () => {
+    setOpen(false);
+
+    // logout() clears local auth synchronously before awaiting
+    // the server request.
+    const serverLogout = logout();
+    navigate("/login", { replace: true });
+
+    void serverLogout.then((succeeded) => {
+      if (!succeeded) {
+        toast.warning(
+          "Signed out locally, but the server could not complete the logout.",
+        );
+      }
+    });
+  };
+
+  const goTo = (href: string) => {
+    navigate(href);
+    setOpen(false);
+  };
+
   return (
-    <div className="h-px my-1 bg-gray-200 dark:bg-zinc-800" />
+    <div
+      className="relative"
+      ref={menuRef}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Open account menu"
+        className="flex items-center gap-2 rounded-full border border-line bg-surface p-1 pr-2 shadow-sm transition hover:border-line-strong hover:bg-surface-muted"
+      >
+        <AvatarVisual
+          key={user?.avatar ?? "initials"}
+          src={user?.avatar}
+          name={user?.name}
+          email={user?.email}
+          className="h-8 w-8 text-xs"
+        />
+
+        <ChevronDown
+          size={14}
+          className="text-faint"
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="animate-scale-in absolute right-0 z-50 mt-2 w-64 origin-top-right overflow-hidden rounded-2xl border border-line bg-surface shadow-popover"
+        >
+          <div className="border-b border-line bg-surface-muted/60 p-1.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => goTo(userMenuConfig.profileHref)}
+              className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition hover:bg-surface-strong"
+            >
+              <AvatarVisual
+                key={user?.avatar ?? "initials"}
+                src={user?.avatar}
+                name={user?.name}
+                email={user?.email}
+                className="h-10 w-10 text-sm"
+              />
+
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold text-ink">
+                  {user?.name || "Administrator"}
+                </span>
+
+                <span className="block truncate text-xs text-subtle">
+                  {user?.email ?? "Signed in"}
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <div className="border-t border-line p-1.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleLogout}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-negative-600 transition hover:bg-negative-50"
+            >
+              <LogOut size={16} />
+              Log out
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

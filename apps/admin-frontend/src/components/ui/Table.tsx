@@ -39,10 +39,8 @@ function Table({
   className,
 }: TableProps) {
   return (
-    <div className="overflow-hidden border rounded-xl border-zinc-800 bg-zinc-900">
-
+    <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
       <div className="overflow-x-auto">
-
         <table
           className={clsx(
             "w-full border-collapse text-sm",
@@ -51,9 +49,7 @@ function Table({
         >
           {children}
         </table>
-
       </div>
-
     </div>
   );
 }
@@ -62,7 +58,7 @@ function Head({
   children,
 }: HeadProps) {
   return (
-    <thead className="border-b border-zinc-800 bg-zinc-950/50">
+    <thead className="border-b border-line bg-surface-muted">
       {children}
     </thead>
   );
@@ -71,11 +67,7 @@ function Head({
 function Body({
   children,
 }: BodyProps) {
-  return (
-    <tbody>
-      {children}
-    </tbody>
-  );
+  return <tbody>{children}</tbody>;
 }
 
 function Row({
@@ -88,11 +80,9 @@ function Row({
     <tr
       onClick={onClick}
       className={clsx(
-        "border-b border-zinc-800 last:border-none transition",
-        hover &&
-          "hover:bg-zinc-800/40",
-        onClick &&
-          "cursor-pointer",
+        "border-b border-line transition-colors last:border-none",
+        hover && "hover:bg-surface-muted/70",
+        onClick && "cursor-pointer",
         className,
       )}
     >
@@ -109,11 +99,9 @@ function HeaderCell({
   return (
     <th
       className={clsx(
-        "px-5 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-500",
-        align === "center" &&
-          "text-center",
-        align === "right" &&
-          "text-right",
+        "whitespace-nowrap px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-subtle",
+        align === "center" && "text-center",
+        align === "right" && "text-right",
         className,
       )}
     >
@@ -130,11 +118,9 @@ function Cell({
   return (
     <td
       className={clsx(
-        "px-5 py-3 text-sm text-zinc-200",
-        align === "center" &&
-          "text-center",
-        align === "right" &&
-          "text-right",
+        "px-5 py-4 text-sm text-ink-soft",
+        align === "center" && "text-center",
+        align === "right" && "text-right",
         className,
       )}
     >

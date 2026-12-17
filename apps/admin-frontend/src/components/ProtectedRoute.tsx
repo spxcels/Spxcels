@@ -1,28 +1,28 @@
-import React from "react";
+import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+
+import { useAuth } from "@/context/AuthContext";
+import LoadingScreen from "@/components/ui/LoadingScreen";
 
 export default function ProtectedRoute({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   const { user, loading } = useAuth();
 
-  // ⏳ Wait for AuthContext to finish loading
   if (loading) {
+    return <LoadingScreen />;
+  }
+
+  if (!user) {
     return (
-      <div className="flex items-center justify-center w-full h-screen text-xl text-white">
-        Checking authentication...
-      </div>
+      <Navigate
+        to="/login"
+        replace
+      />
     );
   }
 
-  // ❌ If user is NOT logged in, redirect to login
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  // ✅ Authenticated → allow access
   return <>{children}</>;
 }
