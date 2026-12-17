@@ -19,12 +19,14 @@ model AdminConfig {
 
 /// Admin user with email/password auth and password reset support.
 model Admin {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             Int      @id @default(autoincrement())
+  email          String   @unique
+  password       String
+  name           String?
+  avatarUrl      String?
+  avatarPublicId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
   resetTokens PasswordResetToken[]
 
