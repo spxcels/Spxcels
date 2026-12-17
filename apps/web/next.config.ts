@@ -4,12 +4,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
-  env: {
-    ADMIN_USERNAME: process.env.ADMIN_USERNAME,
-    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
-    ADMIN_SECRET: process.env.ADMIN_SECRET,
-  },
-
   // Prisma external (correct)
   serverExternalPackages: ["@prisma/client", "prisma"],
 
