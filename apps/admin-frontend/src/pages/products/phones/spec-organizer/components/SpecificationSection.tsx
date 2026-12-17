@@ -58,65 +58,58 @@ export default function SpecificationSection({
   }
 
   function handleSave() {
-    console.log(
-      "✅ Section Save Clicked",
-    );
-
-    console.log(
-      "Edited Section:",
-      editedSection,
-    );
-
     onSave(editedSection);
-
-    console.log(
-      "✅ onSave callback called",
-    );
 
     setIsEditing(false);
   }
 
   return (
-    <div className="overflow-hidden border rounded-2xl border-zinc-800 bg-zinc-900">
-      {/* HEADER */}
+    <section className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-muted/50 px-5 py-3.5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2">
+          <h2 className="truncate text-[15px] font-semibold tracking-tight text-ink">
+            {editedSection.title}
+          </h2>
 
-      <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
-        <h2 className="text-xl font-semibold text-white">
-          {editedSection.title}
-        </h2>
+          <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-semibold tabular-nums text-faint">
+            {editedSection.fields.length}
+          </span>
+        </div>
 
         {!isEditing ? (
           <button
             type="button"
-            onClick={() =>
-              setIsEditing(true)
-            }
-            className="p-2 transition rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-violet-400"
+            onClick={() => setIsEditing(true)}
+            title="Edit section"
+            aria-label={`Edit ${editedSection.title}`}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-faint transition hover:bg-brand-50 hover:text-brand-700"
           >
-            <Pencil size={18} />
+            <Pencil size={15} />
           </button>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={handleCancel}
-              className="p-2 transition rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-red-400"
+              title="Cancel editing"
+              aria-label="Cancel editing"
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-faint transition hover:bg-negative-50 hover:text-negative-600"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
 
             <button
               type="button"
               onClick={handleSave}
-              className="p-2 transition rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-green-400"
+              title="Apply section changes"
+              aria-label="Apply section changes"
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700 transition hover:bg-brand-100"
             >
-              <Check size={18} />
+              <Check size={16} />
             </button>
           </div>
         )}
-      </div>
-
-      {/* FIELDS */}
+      </header>
 
       <div>
         {editedSection.fields.map(
@@ -142,7 +135,13 @@ export default function SpecificationSection({
               />
             ),
         )}
+
+        {editedSection.fields.length === 0 && (
+          <p className="px-5 py-6 text-sm text-faint sm:px-6">
+            This section has no fields.
+          </p>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

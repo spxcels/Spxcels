@@ -7,8 +7,14 @@ export function useDeleteModel() {
   return useMutation({
     mutationFn: deleteModel,
     onSuccess: () => {
-      ["phone-models", "phone-model"].forEach((queryKey) =>
-        queryClient.invalidateQueries({ queryKey: [queryKey] })
+      [
+        "phone-models",
+        "phone-model",
+        "brands",
+      ].forEach((queryKey) =>
+        queryClient.invalidateQueries({
+          queryKey: [queryKey],
+        }),
       );
     },
   });

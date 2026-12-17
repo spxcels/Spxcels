@@ -32,6 +32,7 @@ export async function getCardImage(
 export async function uploadCardImage(
   modelId: number,
   file: File,
+  onProgress?: (percent: number) => void,
 ): Promise<UploadCardImageResponse> {
   const formData = new FormData();
 
@@ -43,6 +44,18 @@ export async function uploadCardImage(
     {
       headers: {
         "Content-Type": "multipart/form-data",
+      },
+
+      onUploadProgress: (event) => {
+        if (!onProgress || !event.total) {
+          return;
+        }
+
+        onProgress(
+          Math.round(
+            (event.loaded / event.total) * 100,
+          ),
+        );
       },
     },
   );

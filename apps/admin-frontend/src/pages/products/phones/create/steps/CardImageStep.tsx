@@ -78,6 +78,7 @@ export default function CardImageStep({
       {!previewUrl && (
         <ImageDropzone
           onClick={openFilePicker}
+          onFileSelect={onImageChange}
         />
       )}
 

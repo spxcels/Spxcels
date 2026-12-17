@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
 import { auto } from "@/api/auto";
-import { Pencil, Trash2, Image, ExternalLink } from "lucide-react";
+import { Pencil, Trash2, ExternalLink } from "lucide-react";
 import { cloudinaryUrl } from "@/lib/cloudinary";
 
 type Props = {
@@ -166,15 +165,6 @@ export default function TableList({ table, onEdit }: Props) {
                         >
                           <ExternalLink size={16} />
                         </a>
-                      )}
-
-                      {table === "phone_models" && (
-                        <Link
-                          to={`/admin/models/${row.id}/media`}
-                          title="Manage Media"
-                        >
-                          <Image size={16} />
-                        </Link>
                       )}
 
                       {!isMediaTable && (

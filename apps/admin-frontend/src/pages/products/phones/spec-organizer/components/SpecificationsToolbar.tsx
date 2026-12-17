@@ -3,6 +3,11 @@ import {
   Save,
 } from "lucide-react";
 
+import {
+  Badge,
+  Button,
+} from "@/components/ui";
+
 type SpecificationsToolbarProps = {
   hasChanges?: boolean;
 
@@ -20,44 +25,43 @@ export default function SpecificationsToolbar({
   onSave,
 }: SpecificationsToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 border rounded-2xl border-zinc-800 bg-zinc-900">
-      {/* TITLE */}
-
+    <div className="flex flex-col gap-4 rounded-card border border-line bg-surface px-5 py-4 shadow-card sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div>
-        <h2 className="text-lg font-semibold text-white">
-          Organized Specifications
-        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 className="text-base font-semibold tracking-tight text-ink">
+            Organized specifications
+          </h2>
 
-        <p className="mt-1 text-sm text-zinc-500">
-          Review and edit organized specifications before saving.
+          <Badge
+            variant={hasChanges ? "warning" : "success"}
+          >
+            {hasChanges ? "Unsaved changes" : "Saved"}
+          </Badge>
+        </div>
+
+        <p className="mt-1 text-sm text-subtle">
+          Review and edit organized specifications before
+          saving.
         </p>
       </div>
 
-      {/* ACTIONS */}
-
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="secondary"
           onClick={onImportAgain}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white transition border rounded-xl border-zinc-700 hover:bg-zinc-800"
+          leftIcon={<RefreshCcw size={15} />}
         >
-          <RefreshCcw size={16} />
+          Import again
+        </Button>
 
-          Import Again
-        </button>
-
-        <button
-          type="button"
+        <Button
           disabled={!hasChanges || isSaving}
+          loading={isSaving}
           onClick={onSave}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white transition rounded-xl bg-violet-600 hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+          leftIcon={<Save size={15} />}
         >
-          <Save size={16} />
-
-          {isSaving
-            ? "Saving..."
-            : "Save Changes"}
-        </button>
+          Save changes
+        </Button>
       </div>
     </div>
   );

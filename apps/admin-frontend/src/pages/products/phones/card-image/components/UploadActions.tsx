@@ -4,6 +4,8 @@ import {
   Trash2,
 } from "lucide-react";
 
+import { Button } from "@/components/ui";
+
 type UploadActionsProps = {
   canSave: boolean;
   canRemove: boolean;
@@ -32,49 +34,41 @@ export default function UploadActions({
   onSave,
 }: UploadActionsProps) {
   return (
-    <div className="flex flex-wrap justify-end gap-3">
-      <button
-        type="button"
+    <div className="flex flex-wrap items-center justify-end gap-2.5">
+      <Button
+        variant="secondary"
         onClick={onReplace}
-        className="inline-flex items-center gap-2 px-5 text-sm font-medium text-white transition-all h-11 rounded-xl bg-zinc-800 hover:bg-zinc-700"
+        disabled={isUploading || isDeleting}
+        leftIcon={<RefreshCw size={15} />}
       >
-        <RefreshCw size={18} />
-
         Replace
-      </button>
+      </Button>
 
-      <button
-        type="button"
+      <Button
+        variant="danger"
         onClick={onRemove}
         disabled={
           !canRemove ||
           isDeleting
         }
-        className="inline-flex items-center gap-2 px-5 text-sm font-medium text-red-400 transition-all border h-11 rounded-xl border-red-500/30 bg-red-500/10 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+        loading={isDeleting}
+        leftIcon={<Trash2 size={15} />}
       >
-        <Trash2 size={18} />
-
-        {isDeleting
-          ? "Removing..."
-          : "Remove"}
-      </button>
+        Remove
+      </Button>
 
       {showSaveButton && (
-        <button
-          type="button"
+        <Button
           onClick={onSave}
           disabled={
             !canSave ||
             isUploading
           }
-          className="inline-flex items-center gap-2 px-6 text-sm font-semibold text-white transition-all h-11 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+          loading={isUploading}
+          leftIcon={<Save size={15} />}
         >
-          <Save size={18} />
-
-          {isUploading
-            ? "Uploading..."
-            : "Save Image"}
-        </button>
+          Save image
+        </Button>
       )}
     </div>
   );

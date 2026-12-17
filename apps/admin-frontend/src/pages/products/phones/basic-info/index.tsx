@@ -1,217 +1,178 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   useNavigate,
   useParams,
   useSearchParams,
 } from "react-router-dom";
+import { toast } from "sonner";
 
+import type { PhoneModel } from "@/api/models";
 import { useBrand } from "@/hooks/useBrand";
 import { useModel } from "@/hooks/useModel";
 import { useCreateModel } from "@/hooks/useCreateModel";
 import { useUpdateModel } from "@/hooks/useUpdateModel";
+import { getApiErrorMessage } from "@/lib/api-error";
+import {
+  ErrorState,
+  Skeleton,
+} from "@/components/ui";
 
 import PageHeader from "../components/PageHeader";
 
 import BasicInfoForm from "./components/BasicInfoForm";
 import SaveBar from "./components/SaveBar";
 
-export default function BasicInfoPage() {
+type BasicInfoEditorProps = {
+  model?: PhoneModel;
+  isNewModel: boolean;
+  modelId: string;
+  brandId: number;
+  brandName?: string;
+  backPath: string;
+};
+
+function BasicInfoEditor({
+  model,
+  isNewModel,
+  modelId,
+  brandId,
+  brandName,
+  backPath,
+}: BasicInfoEditorProps) {
   const navigate = useNavigate();
 
-  const { modelId = "new" } = useParams();
+  const createModel = useCreateModel();
+  const updateModel = useUpdateModel();
 
-  const isNewModel = modelId === "new";
-
-  const [searchParams] =
-    useSearchParams();
-
-  const brandId = Number(
-    searchParams.get("brand"),
+  const [name, setName] = useState(model?.name ?? "");
+  const [slug, setSlug] = useState(model?.slug ?? "");
+  const [newColor, setNewColor] = useState("");
+  const [newVariant, setNewVariant] = useState("");
+  const [colors, setColors] = useState<string[]>(
+    model?.colors ?? [],
+  );
+  const [variants, setVariants] = useState<string[]>(
+    model?.variants ?? [],
   );
 
-  const { data: brand } =
-    useBrand(brandId);
+  const handleNameChange = (value: string) => {
+    setName(value);
 
-  const { data: model } =
-    useModel(
-      !isNewModel
-        ? Number(modelId)
-        : undefined,
-    );
-
-  const createModel =
-    useCreateModel();
-
-  const updateModel =
-    useUpdateModel();
-
-  const [name, setName] =
-    useState("");
-
-  const [slug, setSlug] =
-    useState("");
-
-  const [newColor, setNewColor] =
-    useState("");
-
-  const [
-    newVariant,
-    setNewVariant,
-  ] = useState("");
-
-  const [colors, setColors] =
-    useState<string[]>([]);
-
-  const [
-    variants,
-    setVariants,
-  ] = useState<string[]>([]);
-
-  /* ==========================================
-     LOAD MODEL
-  ========================================== */
-
-  useEffect(() => {
-    if (!model || isNewModel) {
-      return;
+    if (isNewModel) {
+      setSlug(
+        value
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, "-"),
+      );
     }
-
-    setName(model.name);
-    setSlug(model.slug);
-    setColors(model.colors ?? []);
-    setVariants(model.variants ?? []);
-  }, [model, isNewModel]);
-
-  /* ==========================================
-     AUTO SLUG
-  ========================================== */
-
-  useEffect(() => {
-    if (!isNewModel) {
-      return;
-    }
-
-    setSlug(
-      name
-        .toLowerCase()
-        .trim()
-        .replace(/\s+/g, "-"),
-    );
-  }, [name, isNewModel]);
-
-  /* ==========================================
-     COLORS
-  ========================================== */
+  };
 
   const addColor = () => {
     if (!newColor.trim()) {
       return;
     }
 
-    setColors((prev) => [
-      ...prev,
-      newColor.trim(),
-    ]);
-
+    setColors((prev) => [...prev, newColor.trim()]);
     setNewColor("");
   };
-
-  /* ==========================================
-     VARIANTS
-  ========================================== */
 
   const addVariant = () => {
     if (!newVariant.trim()) {
       return;
     }
 
-    setVariants((prev) => [
-      ...prev,
-      newVariant.trim(),
-    ]);
-
+    setVariants((prev) => [...prev, newVariant.trim()]);
     setNewVariant("");
   };
 
-  /* ==========================================
-     SAVE
-  ========================================== */
+  const handleSave = async () => {
+    if (!name.trim()) {
+      toast.error("Phone name is required.");
+      return;
+    }
 
-  const handleSave =
-    async () => {
-      if (!name.trim()) {
-        alert(
-          "Phone name is required.",
-        );
-        return;
-      }
+    if (!slug.trim()) {
+      toast.error("Slug is required.");
+      return;
+    }
 
-      if (!slug.trim()) {
-        alert(
-          "Slug is required.",
-        );
-        return;
-      }
+    if (isNewModel && !brandId) {
+      toast.error(
+        "Choose a brand before creating a phone model.",
+      );
+      return;
+    }
 
-      try {
-        if (isNewModel) {
-          const created =
-            await createModel.mutateAsync(
-              {
-                name,
-                slug,
-                brandId,
-                colors,
-                variants,
-              },
-            );
+    if (createModel.isPending || updateModel.isPending) {
+      return;
+    }
 
-          navigate(
-            `/admin/products/phones/editor/${created.id}?brand=${brandId}`,
-          );
-
-          return;
-        }
-
-        await updateModel.mutateAsync({
-          id: Number(modelId),
-
-          data: {
-            name,
-            slug,
-            colors,
-            variants,
-          },
+    try {
+      if (isNewModel) {
+        const created = await createModel.mutateAsync({
+          name,
+          slug,
+          brandId,
+          colors,
+          variants,
         });
 
-        alert(
-          "Model updated successfully.",
+        toast.success(
+          "Phone model created successfully.",
         );
-      } catch (error) {
-        console.error(error);
 
-        alert(
-          "Failed to save phone model.",
+        navigate(
+          `/admin/products/phones/editor/${created.id}?brand=${brandId}`,
         );
+
+        return;
       }
-    };
+
+      await updateModel.mutateAsync({
+        id: Number(modelId),
+        data: {
+          name,
+          slug,
+          colors,
+          variants,
+        },
+      });
+
+      toast.success(
+        "Phone model updated successfully.",
+      );
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "Failed to save phone model.",
+        ),
+      );
+    }
+  };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8">
-
+    <div className="space-y-6">
       <PageHeader
+        eyebrow={
+          isNewModel ? "New model" : "Model workspace"
+        }
         title={
           isNewModel
-            ? brand
-              ? `New ${brand.name} Model`
-              : "New Phone Model"
-            : "Edit Phone Model"
+            ? brandName
+              ? `New ${brandName} model`
+              : "New phone model"
+            : "Basic information"
         }
         description="Manage phone identity and general information."
-        onBack={() =>
-          navigate(
-            `/admin/products/phones/editor/${modelId}?brand=${brandId}`,
-          )
+        onBack={() => navigate(backPath)}
+        actions={
+          !isNewModel && model ? (
+            <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-subtle">
+              {model.brand}
+            </span>
+          ) : undefined
         }
       />
 
@@ -222,37 +183,28 @@ export default function BasicInfoPage() {
         newVariant={newVariant}
         colors={colors}
         variants={variants}
-        onNameChange={setName}
+        onNameChange={handleNameChange}
         onSlugChange={setSlug}
-        onNewColorChange={
-          setNewColor
-        }
-        onNewVariantChange={
-          setNewVariant
-        }
+        onNewColorChange={setNewColor}
+        onNewVariantChange={setNewVariant}
         onAddColor={addColor}
         onAddVariant={addVariant}
         onRemoveColor={(color) =>
           setColors((prev) =>
-            prev.filter(
-              (c) => c !== color,
-            ),
+            prev.filter((value) => value !== color),
           )
         }
-        onRemoveVariant={(
-          variant,
-        ) =>
+        onRemoveVariant={(variant) =>
           setVariants((prev) =>
             prev.filter(
-              (v) =>
-                v !== variant,
+              (value) => value !== variant,
             ),
           )
         }
         phonePlaceholder={
-          brand
-            ? `${brand.name} Model`
-            : "Phone Model"
+          brandName
+            ? `${brandName} model`
+            : "Phone model"
         }
       />
 
@@ -261,9 +213,91 @@ export default function BasicInfoPage() {
           createModel.isPending ||
           updateModel.isPending
         }
-        onSave={handleSave}
+        label={
+          isNewModel ? "Create phone model" : undefined
+        }
+        onSave={() => {
+          void handleSave();
+        }}
       />
-
     </div>
+  );
+}
+
+export default function BasicInfoPage() {
+  const navigate = useNavigate();
+
+  const { modelId = "new" } = useParams();
+
+  const isNewModel = modelId === "new";
+
+  const [searchParams] = useSearchParams();
+
+  const brandId = Number(searchParams.get("brand"));
+
+  const { data: brand } = useBrand(brandId);
+
+  const {
+    data: model,
+    isLoading: modelLoading,
+    isError: modelError,
+    error: modelErrorValue,
+    refetch,
+    isFetching,
+  } = useModel(
+    !isNewModel ? Number(modelId) : undefined,
+  );
+
+  const backPath = isNewModel
+    ? brandId
+      ? `/admin/products/phones/models?brand=${brandId}`
+      : "/admin/products/phones/models"
+    : `/admin/products/phones/editor/${modelId}?brand=${brandId}`;
+
+  if (!isNewModel && modelLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-4 w-16" />
+        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-4 w-80" />
+        <Skeleton className="h-[420px] w-full rounded-card" />
+      </div>
+    );
+  }
+
+  if (!isNewModel && modelError) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Basic information"
+          description="Manage the phone model identity and variants."
+          onBack={() => navigate(backPath)}
+        />
+
+        <ErrorState
+          title="Could not load this model"
+          description={getApiErrorMessage(
+            modelErrorValue,
+            "The model may have been deleted or is temporarily unavailable.",
+          )}
+          onRetry={() => {
+            void refetch();
+          }}
+          retrying={isFetching}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <BasicInfoEditor
+      key={model?.id ?? "new"}
+      model={model}
+      isNewModel={isNewModel}
+      modelId={modelId}
+      brandId={brandId}
+      brandName={brand?.name}
+      backPath={backPath}
+    />
   );
 }

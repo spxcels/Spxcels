@@ -23,7 +23,7 @@ export default function SearchBar({
         onChange={(e) =>
           onChange(e.target.value)
         }
-        placeholder="Search brands or phone models..."
+        placeholder="Search brands by name, slug, or source..."
         className="w-full h-10 pl-10 pr-10 text-sm transition border rounded-lg outline-none  border-zinc-800 bg-zinc-900 text-zinc-100 placeholder:text-zinc-500 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20"
       />
 

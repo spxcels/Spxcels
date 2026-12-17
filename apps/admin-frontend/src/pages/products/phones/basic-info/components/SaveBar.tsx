@@ -1,5 +1,7 @@
 import { Save } from "lucide-react";
 
+import { Button } from "@/components/ui";
+
 type SaveBarProps = {
   loading?: boolean;
   label?: string;
@@ -8,21 +10,23 @@ type SaveBarProps = {
 
 export default function SaveBar({
   loading = false,
-  label = "Save Changes",
+  label = "Save changes",
   onSave,
 }: SaveBarProps) {
   return (
-    <div className="flex justify-end">
-      <button
-        type="button"
-        onClick={onSave}
-        disabled={loading}
-        className="inline-flex items-center gap-2 px-5 text-sm font-semibold text-white transition h-11 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        <Save size={18} />
+    <div className="flex flex-col-reverse gap-3 rounded-card border border-line bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-faint">
+        Changes are saved to the existing phone model record.
+      </p>
 
-        {loading ? "Saving..." : label}
-      </button>
+      <Button
+        onClick={onSave}
+        loading={loading}
+        disabled={loading}
+        leftIcon={<Save size={16} />}
+      >
+        {label}
+      </Button>
     </div>
   );
 }

@@ -16,9 +16,13 @@ export function useDeleteBrand() {
   return useMutation({
     mutationFn: deleteBrand,
 
-    onSuccess: () => {
+    onSuccess: (_result, brandId) => {
       queryClient.invalidateQueries({
         queryKey: ["brands"],
+      });
+
+      queryClient.removeQueries({
+        queryKey: ["brand", brandId],
       });
     },
   });

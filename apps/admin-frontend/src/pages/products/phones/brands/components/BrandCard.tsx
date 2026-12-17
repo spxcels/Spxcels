@@ -1,100 +1,186 @@
 import {
   ArrowRight,
-  Smartphone,
+  Building2,
+  Loader2,
+  Pencil,
   Trash2,
 } from "lucide-react";
 
+import {
+  Badge,
+  Button,
+} from "@/components/ui";
+
 type BrandCardProps = {
-  id: number;
   name: string;
+  slug: string;
   modelCount: number;
   models: string[];
+  gsmarenaSlug: string | null;
+  specsSource: string | null;
+  mediaSource: string | null;
+  deleting: boolean;
   onOpen: () => void;
-  onDelete: (id: number) => void;
+  onEdit: () => void;
+  onDelete: () => void;
 };
 
+function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+}
+
 export default function BrandCard({
-  id,
   name,
+  slug,
   modelCount,
   models,
+  gsmarenaSlug,
+  specsSource,
+  mediaSource,
+  deleting,
   onOpen,
+  onEdit,
   onDelete,
 }: BrandCardProps) {
   return (
-    <div className="flex flex-col p-6 transition-all duration-300 border group rounded-2xl border-zinc-800 bg-zinc-900 hover:border-violet-500 hover:bg-zinc-900/80 hover:shadow-xl hover:shadow-violet-950/20">
-      {/* Header */}
-
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-violet-600/10 text-violet-400">
-            <Smartphone size={18} />
+    <article className="group flex h-full flex-col rounded-card border border-line bg-surface p-5 shadow-card transition hover:border-line-strong hover:shadow-card-hover">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-sm font-semibold text-brand-700 ring-1 ring-brand-100">
+            {initials(name) || (
+              <Building2 size={18} />
+            )}
           </div>
 
-          <div>
-            <h2 className="text-lg font-semibold text-white">
+          <div className="min-w-0">
+            <h2 className="truncate text-[15px] font-semibold tracking-tight text-ink">
               {name}
             </h2>
 
-            <p className="text-sm text-zinc-500">
-              {modelCount} Models
+            <p className="truncate text-xs text-faint">
+              /{slug}
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            if (
-              window.confirm(
-                `Delete "${name}" brand?`,
-              )
-            ) {
-              onDelete(id);
-            }
-          }}
-          className="flex items-center justify-center w-10 h-10 transition rounded-lg text-zinc-500 hover:bg-red-500/10 hover:text-red-400"
-        >
-          <Trash2 size={18} />
-        </button>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            onClick={onEdit}
+            disabled={deleting}
+            title="Edit brand"
+            aria-label={`Edit ${name}`}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-faint transition hover:bg-brand-50 hover:text-brand-700 disabled:pointer-events-none disabled:opacity-40"
+          >
+            <Pencil size={15} />
+          </button>
+
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={deleting}
+            title="Delete brand"
+            aria-label={`Delete ${name}`}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-faint transition hover:bg-negative-50 hover:text-negative-600 disabled:pointer-events-none disabled:opacity-40"
+          >
+            {deleting ? (
+              <Loader2
+                size={15}
+                className="animate-spin"
+              />
+            ) : (
+              <Trash2 size={15} />
+            )}
+          </button>
+        </div>
       </div>
 
-      {/* Divider */}
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        <Badge variant="purple">
+          {modelCount}{" "}
+          {modelCount === 1 ? "model" : "models"}
+        </Badge>
 
-      <div className="h-px my-5 bg-zinc-800" />
+        {gsmarenaSlug && (
+          <Badge
+            variant="outline"
+            className="max-w-full truncate"
+            title={`GSMArena slug: ${gsmarenaSlug}`}
+          >
+            GSMArena
+          </Badge>
+        )}
 
-      {/* Preview Models */}
+        {specsSource && (
+          <Badge
+            variant="outline"
+            className="max-w-full truncate"
+            title={`Specs source: ${specsSource}`}
+          >
+            Specs · {specsSource}
+          </Badge>
+        )}
 
-      <div className="flex-1 space-y-2">
+        {mediaSource && (
+          <Badge
+            variant="outline"
+            className="max-w-full truncate"
+            title={`Media source: ${mediaSource}`}
+          >
+            Media · {mediaSource}
+          </Badge>
+        )}
+      </div>
+
+      <div className="mt-5 flex-1 border-t border-line pt-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
+          Models
+        </p>
+
         {models.length > 0 ? (
-          models.slice(0, 3).map((model) => (
-            <div
-              key={model}
-              className="px-3 py-2 text-sm rounded-lg bg-zinc-950 text-zinc-300"
-            >
-              {model}
-            </div>
-          ))
+          <div className="mt-2.5 space-y-1.5">
+            {models.slice(0, 3).map((model) => (
+              <div
+                key={model}
+                className="flex items-center gap-2 rounded-lg bg-surface-muted px-2.5 py-2 text-xs text-ink-soft"
+              >
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400" />
+                <span className="truncate">{model}</span>
+              </div>
+            ))}
+
+            {models.length > 3 && (
+              <p className="px-2.5 pt-1 text-[11px] text-faint">
+                +{models.length - 3} more
+              </p>
+            )}
+          </div>
         ) : (
-          <p className="text-sm text-zinc-500">
-            No models available.
+          <p className="mt-2 text-xs text-faint">
+            No models have been added to this brand.
           </p>
         )}
       </div>
 
-      {/* Footer */}
-
-      <button
+      <Button
+        variant="secondary"
+        fullWidth
+        className="mt-5 justify-between"
         onClick={onOpen}
-        className="flex items-center justify-between px-4 py-3 mt-6 text-sm font-medium transition-all border rounded-xl border-zinc-800 bg-zinc-950 text-violet-400 hover:border-violet-500 hover:text-violet-300"
+        rightIcon={
+          <ArrowRight
+            size={16}
+            className="text-faint transition group-hover:translate-x-0.5 group-hover:text-brand-600"
+          />
+        }
       >
-        <span>Open Brand</span>
-
-        <ArrowRight
-          size={18}
-          className="transition-transform duration-300 group-hover:translate-x-1"
-        />
-      </button>
-    </div>
+        View models
+      </Button>
+    </article>
   );
 }

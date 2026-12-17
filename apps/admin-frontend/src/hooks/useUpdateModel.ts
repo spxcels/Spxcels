@@ -31,6 +31,12 @@ export function useUpdateModel() {
         queryKey: ["phone-models"],
       });
 
+      // Updates can move a model to another brand, so the brand
+      // modelCount aggregates must be refreshed too.
+      queryClient.invalidateQueries({
+        queryKey: ["brands"],
+      });
+
       queryClient.invalidateQueries({
         queryKey: [
           "phone-model",

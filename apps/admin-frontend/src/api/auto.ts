@@ -1,5 +1,6 @@
 // src/api/auto.ts
 import api from "./axios";
+import { parseChangePasswordResult } from "./auth-response";
 
 // ===============================
 // AUTO ADMIN API (AXIOS-BASED)
@@ -99,23 +100,8 @@ export const auto = {
   },
 
   // ===============================
-  // SETTINGS / ADMIN CONFIG
+  // SETTINGS
   // ===============================
-
-  getDbUrl() {
-    return api
-      .get("/admin/config/db-url")
-      .then((res) => res.data);
-  },
-
-  updateDbUrl(dbUrl: string) {
-    return api
-      .put(
-        "/admin/config/db-url",
-        { url: dbUrl },
-      )
-      .then((res) => res.data);
-  },
 
   changePassword(
     oldPassword: string,
@@ -125,10 +111,12 @@ export const auto = {
       .patch(
         "/auth/change-password",
         {
-          currentPassword: oldPassword,
+          oldPassword,
           newPassword,
         },
       )
-      .then((res) => res.data);
+      .then((res) =>
+        parseChangePasswordResult(res.data),
+      );
   },
 };

@@ -1,9 +1,15 @@
-import { ArrowRight, CheckCircle2, Clock3 } from "lucide-react";
+import type { ReactNode } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+} from "lucide-react";
 
 type WorkspaceCardProps = {
   title: string;
   description: string;
   status?: "complete" | "pending";
+  icon?: ReactNode;
   onClick: () => void;
 };
 
@@ -11,50 +17,54 @@ export default function WorkspaceCard({
   title,
   description,
   status = "pending",
+  icon,
   onClick,
 }: WorkspaceCardProps) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="w-full p-6 text-left transition-all duration-200 border  rounded-2xl border-zinc-800 bg-zinc-900 hover:border-violet-500 hover:shadow-lg hover:shadow-violet-950/20"
+      className="group flex h-full flex-col rounded-card border border-line bg-surface p-5 text-left shadow-card transition hover:border-line-strong hover:shadow-card-hover"
     >
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-white">
-            {title}
-          </h2>
-
-          <p className="mt-2 text-sm text-zinc-400">
-            {description}
-          </p>
-        </div>
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+          {icon}
+        </span>
 
         <ArrowRight
-          size={20}
-          className="text-violet-400"
+          size={17}
+          className="text-faint transition group-hover:translate-x-0.5 group-hover:text-brand-600"
         />
       </div>
 
-      <div className="flex items-center gap-2 mt-6">
+      <h2 className="mt-4 text-[15px] font-semibold tracking-tight text-ink">
+        {title}
+      </h2>
+
+      <p className="mt-1.5 flex-1 text-xs leading-5 text-subtle">
+        {description}
+      </p>
+
+      <div className="mt-4 flex items-center gap-1.5 border-t border-line pt-3">
         {status === "complete" ? (
           <>
             <CheckCircle2
-              size={16}
-              className="text-emerald-400"
+              size={14}
+              className="text-emerald-600"
             />
 
-            <span className="text-sm text-emerald-400">
+            <span className="text-xs font-semibold text-emerald-700">
               Complete
             </span>
           </>
         ) : (
           <>
             <Clock3
-              size={16}
-              className="text-amber-400"
+              size={14}
+              className="text-amber-600"
             />
 
-            <span className="text-sm text-amber-400">
+            <span className="text-xs font-semibold text-amber-700">
               Pending
             </span>
           </>

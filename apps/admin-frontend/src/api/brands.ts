@@ -27,7 +27,7 @@ export interface Brand {
 
 export interface CreateBrandDto {
   name: string;
-  slug: string;
+  slug?: string;
 
   gsmarenaSlug?: string;
   specsSource?: string;
@@ -38,13 +38,24 @@ export interface CreateBrandDto {
    UPDATE DTO
 ===================================================== */
 
-export type UpdateBrandDto =
-  Partial<CreateBrandDto>;
+export interface UpdateBrandDto {
+  name?: string;
+  slug?: string;
+
+  gsmarenaSlug?: string | null;
+  specsSource?: string | null;
+  mediaSource?: string | null;
+}
 
 /* =====================================================
    GET ALL BRANDS
 ===================================================== */
 
+/**
+ * The endpoint currently returns every brand without pagination.
+ * Dashboard totals rely on the complete array; if pagination is added,
+ * use a server-provided total instead.
+ */
 export async function getBrands(): Promise<Brand[]> {
   const { data } =
     await api.get<Brand[]>(

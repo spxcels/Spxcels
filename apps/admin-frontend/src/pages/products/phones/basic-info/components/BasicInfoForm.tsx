@@ -1,5 +1,7 @@
 import TagInput from "./TagInput";
 
+import { Input } from "@/components/ui";
+
 type BasicInfoFormProps = {
   name: string;
   slug: string;
@@ -28,86 +30,88 @@ type BasicInfoFormProps = {
 export default function BasicInfoForm({
   name,
   slug,
-
   newColor,
   newVariant,
-
   colors,
   variants,
-
   onNameChange,
   onSlugChange,
-
   onNewColorChange,
   onNewVariantChange,
-
   onAddColor,
   onAddVariant,
-
   onRemoveColor,
   onRemoveVariant,
-
   phonePlaceholder = "Enter phone model name",
 }: BasicInfoFormProps) {
   return (
-    <div className="p-6 space-y-8 border rounded-2xl border-zinc-800 bg-zinc-900">
-      {/* Phone Name */}
-
+    <div className="space-y-6 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
       <div>
-        <label className="block mb-2 text-sm font-medium text-zinc-300">
-          Phone Name
-        </label>
+        <h2 className="text-base font-semibold tracking-tight text-ink">
+          Model identity
+        </h2>
+        <p className="mt-1 text-sm text-subtle">
+          The name and slug identify this model across the
+          catalog.
+        </p>
+      </div>
 
-        <input
+      <div className="grid gap-5 md:grid-cols-2">
+        <Input
+          id="model-name"
+          label="Phone name"
           value={name}
-          onChange={(e) =>
-            onNameChange(e.target.value)
+          onChange={(event) =>
+            onNameChange(event.target.value)
           }
           placeholder={phonePlaceholder}
-          className="w-full h-12 px-4 text-white border outline-none rounded-xl border-zinc-800 bg-zinc-950 focus:border-violet-500"
+          autoComplete="off"
         />
-      </div>
 
-      {/* Slug */}
-
-      <div>
-        <label className="block mb-2 text-sm font-medium text-zinc-300">
-          Slug
-        </label>
-
-        <input
+        <Input
+          id="model-slug"
+          label="Slug"
           value={slug}
-          onChange={(e) =>
-            onSlugChange(e.target.value)
+          onChange={(event) =>
+            onSlugChange(event.target.value)
           }
           placeholder="Generated automatically"
-          className="w-full h-12 px-4 text-white border outline-none rounded-xl border-zinc-800 bg-zinc-950 focus:border-violet-500"
+          hint="Used in the model URL."
+          autoComplete="off"
         />
       </div>
 
-      {/* Colors */}
+      <div className="border-t border-line pt-5">
+        <h2 className="text-base font-semibold tracking-tight text-ink">
+          Variants and colors
+        </h2>
+        <p className="mt-1 text-sm text-subtle">
+          Add the available hardware variants and color
+          options for this phone.
+        </p>
 
-      <TagInput
-        label="Colors"
-        placeholder="Add a color"
-        value={newColor}
-        items={colors}
-        onValueChange={onNewColorChange}
-        onAdd={onAddColor}
-        onRemove={onRemoveColor}
-      />
+        <div className="mt-5 grid gap-6 md:grid-cols-2">
+          <TagInput
+            label="Colors"
+            placeholder="Add a color"
+            value={newColor}
+            items={colors}
+            onValueChange={onNewColorChange}
+            onAdd={onAddColor}
+            onRemove={onRemoveColor}
+          />
 
-      {/* Variants */}
-
-      <TagInput
-        label="Variants"
-        placeholder="Add a variant"
-        value={newVariant}
-        items={variants}
-        onValueChange={onNewVariantChange}
-        onAdd={onAddVariant}
-        onRemove={onRemoveVariant}
-      />
+          <TagInput
+            label="Variants"
+            placeholder="Add a variant"
+            value={newVariant}
+            items={variants}
+            onValueChange={onNewVariantChange}
+            onAdd={onAddVariant}
+            onRemove={onRemoveVariant}
+          />
+        </div>
+      </div>
     </div>
   );
 }

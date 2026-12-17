@@ -9,10 +9,17 @@ export function useUploadCardImage() {
     mutationFn: ({
       modelId,
       file,
+      onProgress,
     }: {
       modelId: number;
       file: File;
-    }) => uploadCardImage(modelId, file),
+      onProgress?: (percent: number) => void;
+    }) =>
+      uploadCardImage(
+        modelId,
+        file,
+        onProgress,
+      ),
 
     onSuccess: (data) => {
       queryClient.invalidateQueries({

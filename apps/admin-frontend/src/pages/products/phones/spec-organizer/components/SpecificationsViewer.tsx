@@ -18,16 +18,14 @@ export default function SpecificationsViewer({
   onSectionChange,
 }: SpecificationsViewerProps) {
   return (
-    <div className="space-y-6">
-      {/* WARNINGS */}
-
+    <div className="space-y-5">
       {data.warnings.length > 0 && (
-        <div className="rounded-xl border border-yellow-700 bg-yellow-950/30 p-4">
-          <h2 className="text-lg font-semibold text-yellow-300">
+        <div className="rounded-card border border-amber-200 bg-amber-50 p-4 sm:p-5">
+          <h2 className="text-sm font-semibold text-amber-900">
             Warnings
           </h2>
 
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-yellow-200">
+          <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-sm leading-6 text-amber-800">
             {data.warnings.map((warning, index) => (
               <li key={index}>{warning}</li>
             ))}
@@ -35,23 +33,19 @@ export default function SpecificationsViewer({
         </div>
       )}
 
-      {/* ERRORS */}
-
       {data.errors.length > 0 && (
-        <div className="rounded-xl border border-red-700 bg-red-950/30 p-4">
-          <h2 className="text-lg font-semibold text-red-300">
+        <div className="rounded-card border border-negative-100 bg-negative-50 p-4 sm:p-5">
+          <h2 className="text-sm font-semibold text-negative-700">
             Errors
           </h2>
 
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-red-200">
+          <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-sm leading-6 text-negative-700">
             {data.errors.map((error, index) => (
               <li key={index}>{error}</li>
             ))}
           </ul>
         </div>
       )}
-
-      {/* SPECIFICATION SECTIONS */}
 
       {data.sections.map((section) => (
         <SpecificationSection

@@ -69,6 +69,10 @@ const MODEL_ENDPOINT = "/products/phones/models";
  * Get all phone models.
  *
  * If `brandId` is provided, the API returns models only for that brand.
+ *
+ * The endpoint currently returns the complete, unpaginated collection.
+ * Dashboard totals and coverage percentages rely on the full array; if
+ * pagination is added, use a server-provided total instead.
  */
 export async function getModels(brandId?: number): Promise<PhoneModel[]> {
   const { data } = await api.get<PhoneModel[]>(MODEL_ENDPOINT, {

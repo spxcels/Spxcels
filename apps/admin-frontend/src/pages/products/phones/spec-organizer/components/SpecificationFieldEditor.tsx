@@ -2,6 +2,8 @@ import type {
   OrganizerField,
 } from "../types";
 
+import { Textarea } from "@/components/ui";
+
 type SpecificationFieldEditorProps = {
   field: OrganizerField;
 
@@ -26,47 +28,43 @@ export default function SpecificationFieldEditor({
   }
 
   return (
-    <div className="grid grid-cols-[220px_1fr] gap-8 border-b border-zinc-800 px-6 py-5 last:border-b-0">
-      {/* LABEL */}
-
-      <div className="pt-3 font-medium text-zinc-400">
+    <div className="grid grid-cols-1 gap-1.5 border-b border-line bg-surface-muted/30 px-5 py-4 last:border-b-0 sm:grid-cols-[200px_1fr] sm:gap-8 sm:px-6">
+      <div className="text-[13px] font-medium text-subtle sm:pt-3">
         {field.label}
       </div>
-
-      {/* VALUES */}
 
       <div className="space-y-3">
         {field.value.length > 0 ? (
           field.value.map(
             (value, index) => (
-              <textarea
+              <Textarea
                 key={index}
                 value={value}
                 rows={Math.max(
                   2,
                   value.split("\n").length,
                 )}
-                onChange={(e) =>
+                onChange={(event) =>
                   updateValue(
                     index,
-                    e.target.value,
+                    event.target.value,
                   )
                 }
-                className="w-full px-4 py-3 text-white transition border outline-none rounded-xl border-zinc-700 bg-zinc-950 focus:border-violet-500"
+                className="min-h-0 bg-surface text-sm"
               />
             ),
           )
         ) : (
-          <textarea
+          <Textarea
             value=""
             rows={2}
-            placeholder="Enter specification..."
-            onChange={(e) =>
+            placeholder="Enter specification…"
+            onChange={(event) =>
               onChange([
-                e.target.value,
+                event.target.value,
               ])
             }
-            className="w-full px-4 py-3 text-white transition border outline-none rounded-xl border-zinc-700 bg-zinc-950 focus:border-violet-500"
+            className="min-h-0 bg-surface text-sm"
           />
         )}
       </div>

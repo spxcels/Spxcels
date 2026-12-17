@@ -1,5 +1,10 @@
 import { Plus, X } from "lucide-react";
 
+import {
+  Button,
+  Input,
+} from "@/components/ui";
+
 type TagInputProps = {
   label: string;
   placeholder: string;
@@ -15,72 +20,73 @@ type TagInputProps = {
 export default function TagInput({
   label,
   placeholder,
-
   value,
   items,
-
   onValueChange,
   onAdd,
   onRemove,
 }: TagInputProps) {
   return (
-    <div className="space-y-3">
-      <label className="text-sm font-medium text-zinc-300">
+    <div className="space-y-2">
+      <label className="block text-[13px] font-medium text-ink-soft">
         {label}
       </label>
 
-      <div className="flex gap-2">
-        <input
+      <div className="flex items-start gap-2">
+        <Input
           value={value}
-          onChange={(e) =>
-            onValueChange(
-              e.target.value,
-            )
+          onChange={(event) =>
+            onValueChange(event.target.value)
           }
-          onKeyDown={(e) => {
+          onKeyDown={(event) => {
             if (
-              e.key === "Enter" &&
+              event.key === "Enter" &&
               value.trim()
             ) {
-              e.preventDefault();
+              event.preventDefault();
               onAdd();
             }
           }}
           placeholder={placeholder}
-          className="flex-1 h-12 px-4 text-white border outline-none rounded-xl border-zinc-800 bg-zinc-950 focus:border-violet-500"
         />
 
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="icon"
           onClick={onAdd}
           disabled={!value.trim()}
-          className="flex items-center justify-center w-12 transition rounded-xl bg-violet-600 hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+          aria-label={`Add ${label.toLowerCase()}`}
+          className="shrink-0"
         >
-          <Plus size={18} />
-        </button>
+          <Plus size={17} />
+        </Button>
       </div>
 
-      {items.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+      {items.length > 0 ? (
+        <div className="flex flex-wrap gap-2 pt-1">
           {items.map((item) => (
-            <div
+            <span
               key={item}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-white rounded-xl bg-zinc-950"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-muted px-2.5 py-1.5 text-xs font-medium text-ink-soft"
             >
               {item}
 
               <button
                 type="button"
-                onClick={() =>
-                  onRemove(item)
-                }
-                className="transition hover:text-red-400"
+                onClick={() => onRemove(item)}
+                aria-label={`Remove ${item}`}
+                className="rounded-full p-0.5 text-faint transition hover:bg-negative-50 hover:text-negative-600"
               >
-                <X size={14} />
+                <X size={12} />
               </button>
-            </div>
+            </span>
           ))}
         </div>
+      ) : (
+        <p className="text-xs text-faint">
+          No {label.toLowerCase()} added yet.
+        </p>
       )}
     </div>
   );
