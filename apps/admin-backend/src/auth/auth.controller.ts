@@ -4,6 +4,8 @@ import {
   Body,
   Res,
   HttpCode,
+  HttpException,
+  HttpStatus,
   UnauthorizedException,
   UseGuards,
   Req,
@@ -13,7 +15,10 @@ import {
 
 import { ConfigService } from "@nestjs/config";
 
-import type { Response } from "express";
+import type {
+  Request,
+  Response,
+} from "express";
 
 import { AuthService } from "./auth.service";
 import { PrismaService } from "../prisma/prisma.service";
@@ -23,6 +28,13 @@ import {
   getCookieName,
   getCookieOptions,
 } from "./cookie.config";
+import { ChangePasswordDto } from "./dto/change-password.dto";
+import {
+  getLoginClientIp,
+  LoginRateLimiter,
+  normalizeLoginEmail,
+} from "./login-rate-limit";
+import { assertStrongAdminPassword } from "./password-policy";
 
 import type { AuthenticatedRequest } from "../types/auth-request";
 
@@ -47,15 +59,13 @@ class LoginDto {
   password!: string;
 }
 
-class ChangePasswordDto {
-  @IsString()
-  @MinLength(1)
-  oldPassword!: string;
-
-  @IsString()
-  @MinLength(1)
-  newPassword!: string;
-}
+/*
+ * A fixed bcrypt hash used only to keep the unknown-email login path as
+ * expensive as the known-email path. This prevents response timing from
+ * revealing whether an administrator account exists.
+ */
+const DUMMY_PASSWORD_HASH =
+  "$2b$10$QSlwPotrv7aAJmPLWWNbXeDLSetdld1ZKDTGqbGgAH35jg8UQYqUy";
 
 /* =====================================================
    CONTROLLER
@@ -67,6 +77,7 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    private readonly loginRateLimiter: LoginRateLimiter,
   ) {}
 
   /* =====================================================
@@ -77,9 +88,42 @@ export class AuthController {
   @Post("login")
   async login(
     @Body() body: LoginDto,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
     const { email, password } = body;
+    const normalizedEmail =
+      normalizeLoginEmail(email);
+
+    const rateLimit =
+      this.loginRateLimiter.checkAndConsume(
+        getLoginClientIp(req),
+        normalizedEmail,
+      );
+
+    if (!rateLimit.allowed) {
+      const retryAfterSeconds = Math.max(
+        1,
+        rateLimit.retryAfterSeconds,
+      );
+
+      res.setHeader(
+        "Retry-After",
+        String(retryAfterSeconds),
+      );
+
+      throw new HttpException(
+        {
+          statusCode:
+            HttpStatus.TOO_MANY_REQUESTS,
+          error: "Too Many Requests",
+          message:
+            "Too many login attempts. Please try again later.",
+          retryAfterSeconds,
+        },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
 
     const admin =
       await this.prisma.admin.findUnique({
@@ -88,28 +132,32 @@ export class AuthController {
         },
       });
 
-    if (!admin) {
-      throw new UnauthorizedException(
-        "Invalid credentials",
-      );
-    }
-
+    /*
+     * Always run bcrypt, even for an unknown email, so the response time
+     * cannot be used to enumerate administrator accounts.
+     */
     const passwordMatch =
       await bcrypt.compare(
         password,
-        admin.password,
+        admin?.password ??
+          DUMMY_PASSWORD_HASH,
       );
 
-    if (!passwordMatch) {
+    if (!admin || !passwordMatch) {
       throw new UnauthorizedException(
         "Invalid credentials",
       );
     }
+
+    this.loginRateLimiter.resetAccount(
+      normalizedEmail,
+    );
 
     const token =
       this.authService.login({
         id: admin.id,
         email: admin.email,
+        password: admin.password,
       });
 
     /* =================================================
@@ -130,6 +178,7 @@ export class AuthController {
       id: admin.id,
       email: admin.email,
       name: admin.name,
+      avatarUrl: admin.avatarUrl,
     };
   }
 
@@ -139,11 +188,33 @@ export class AuthController {
 
   @UseGuards(JwtAuthGuard)
   @Get("me")
-  me(
+  async me(
     @Req()
     req: AuthenticatedRequest,
   ) {
-    return req.user;
+    const admin =
+      await this.prisma.admin.findUnique({
+        where: {
+          id: req.user.id,
+        },
+
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          avatarUrl: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+    if (!admin) {
+      throw new UnauthorizedException(
+        "User not found",
+      );
+    }
+
+    return admin;
   }
 
   /* =====================================================
@@ -158,6 +229,9 @@ export class AuthController {
 
     @Req()
     req: AuthenticatedRequest,
+
+    @Res({ passthrough: true })
+    res: Response,
   ) {
     const {
       oldPassword,
@@ -189,6 +263,12 @@ export class AuthController {
       );
     }
 
+    /*
+     * The DTO also enforces this policy. Calling the shared assertion here
+     * keeps direct service usage protected as well.
+     */
+    assertStrongAdminPassword(newPassword);
+
     const hashedPassword =
       await bcrypt.hash(
         newPassword,
@@ -204,6 +284,24 @@ export class AuthController {
         password: hashedPassword,
       },
     });
+
+    /*
+     * The password hash changed, so every token carrying the old password
+     * fingerprint is now invalid. Replace only the caller's cookie with a
+     * token bound to the new hash; other sessions must log in again.
+     */
+    const token =
+      this.authService.login({
+        id: admin.id,
+        email: admin.email,
+        password: hashedPassword,
+      });
+
+    res.cookie(
+      getCookieName(this.configService),
+      token,
+      getCookieOptions(this.configService),
+    );
 
     return {
       ok: true,

@@ -14,9 +14,6 @@ import { CloudinaryModule } from "./cloudinary/cloudinary.module";
 // ⚙️ Prisma ORM
 import { PrismaModule } from "./prisma/prisma.module";
 
-// ⚙️ Admin Config
-import { AdminConfigModule } from "./admin-config/admin-config.module";
-
 // 🧠 Admin
 import { AdminModule } from "./admin/admin.module";
 
@@ -44,9 +41,6 @@ import { SpecificationsModule } from "./products/phones/specifications/specifica
     PrismaModule,
     AuthModule,
     CloudinaryModule,
-
-    // ⚙️ Admin Configuration
-    AdminConfigModule,
 
     // 📊 Dashboard
     DashboardModule,

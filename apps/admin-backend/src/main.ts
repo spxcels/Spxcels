@@ -4,6 +4,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import cookieParser from "cookie-parser";
 import {
   json,
@@ -15,9 +16,14 @@ import { validateCookieConfig } from "./auth/cookie.config";
 import { PrismaService } from "./prisma/prisma.service";
 import { getCorsOrigins } from "./security/cors.config";
 import { createOriginCheckMiddleware } from "./security/origin-check.middleware";
+import { getTrustProxySetting } from "./security/trust-proxy.config";
+import {
+  formatValidationIssues,
+  summarizeValidationErrors,
+} from "./utils/validation-errors";
 
 async function bootstrap() {
-  const app = await NestFactory.create(
+  const app = await NestFactory.create<NestExpressApplication>(
     AppModule,
     {
       bodyParser: false,
@@ -31,6 +37,16 @@ async function bootstrap() {
   ============================== */
 
   validateCookieConfig(configService);
+
+  /*
+   * Resolve client IPs only through an explicitly trusted proxy hop.
+   * Login rate limiting relies on req.ip, so this must be configured
+   * before any request reaches the controllers.
+   */
+  app.set(
+    "trust proxy",
+    getTrustProxySetting(configService),
+  );
 
   const corsOrigins = getCorsOrigins(configService);
 
@@ -96,20 +112,35 @@ async function bootstrap() {
       exceptionFactory: (
         validationErrors,
       ) => {
-        console.log(
-          "\n========== VALIDATION ERRORS ==========",
-        );
+        const issues =
+          summarizeValidationErrors(
+            validationErrors,
+          );
 
-        console.dir(
-          validationErrors,
-          {
-            depth: null,
-          },
-        );
+        if (issues.length > 0) {
+          console.warn(
+            `[validation] Rejected request. Invalid fields: ${formatValidationIssues(
+              issues,
+            )}`,
+          );
+        }
 
-        return new BadRequestException(
-          validationErrors,
-        );
+        const messages = [
+          ...new Set(
+            issues.flatMap(
+              (issue) => issue.messages,
+            ),
+          ),
+        ];
+
+        return new BadRequestException({
+          statusCode: 400,
+          error: "Bad Request",
+          message:
+            messages.length > 0
+              ? messages
+              : ["Request validation failed"],
+        });
       },
     }),
   );

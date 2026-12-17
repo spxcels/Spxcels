@@ -5,6 +5,7 @@ import { PassportModule } from "@nestjs/passport";
 
 import { AuthService } from "./auth.service";
 import { AuthController } from "./auth.controller";
+import { LoginRateLimiter } from "./login-rate-limit";
 import { PrismaModule } from "../prisma/prisma.module";
 import { JwtStrategy } from "./jwt.strategy";
 import { getJwtExpiresIn, getJwtSecret } from "./jwt.config";
@@ -26,7 +27,7 @@ import { getJwtExpiresIn, getJwtSecret } from "./jwt.config";
     }),
   ],
 
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, LoginRateLimiter],
   controllers: [AuthController],
   exports: [AuthService],
 })
