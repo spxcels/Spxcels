@@ -182,9 +182,9 @@ pnpm install
 
 # 🔑 Environment Variables
 
-Each application contains its own `.env.example`.
+Each application contains its own `.env.example`. Copy the relevant file(s) before running the project.
 
-Copy them before running the project.
+The database package reads **`packages/db/.env`** for Prisma commands and database scripts. The admin bootstrap variables are used only by the explicit first-administrator bootstrap command; they are not runtime login credentials.
 
 Example:
 
@@ -199,32 +199,81 @@ CLOUDINARY_API_KEY=
 
 CLOUDINARY_API_SECRET=
 
-ADMIN_USERNAME=
+# packages/db/.env only — first-admin bootstrap
+ADMIN_EMAIL=
 
 ADMIN_PASSWORD=
+
+ADMIN_NAME=
 ```
+
+`ADMIN_NAME` is optional. `ADMIN_EMAIL` and `ADMIN_PASSWORD` are required for `pnpm bootstrap:admin`. No default credentials are provided.
+
+Never commit real credentials. Production deployments should provide `DATABASE_URL` and the admin bootstrap values through the deployment environment, not by copying a development `.env` file.
 
 ---
 
 # 🗄 Database
 
-Generate Prisma Client
+The database package loads `packages/db/.env`. Run the commands below from the repository root.
+
+Generate Prisma Client:
 
 ```bash
-pnpm prisma generate
+pnpm generate
+# or: pnpm prisma generate
 ```
 
-Run migrations
+Run development migrations:
 
 ```bash
-pnpm prisma migrate dev
+pnpm migrate:dev
+# or: pnpm prisma migrate dev
 ```
 
-Seed the database
+> `migrate dev` is for local development only. Never run it against production.
+
+Run production migrations:
 
 ```bash
-pnpm prisma db seed
+pnpm migrate:deploy
+# or: pnpm prisma migrate deploy
 ```
+
+Seed application/demo data:
+
+```bash
+pnpm seed
+# or: pnpm prisma db seed
+```
+
+This seeds `AdminConfig` and default phone/brand data only. It never creates, resets, or modifies administrator accounts. It can overwrite existing `AdminConfig` and phone seed values.
+
+## First Administrator Bootstrap
+
+Bootstrap is explicit and separate from application-data seeding.
+
+1. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally `ADMIN_NAME` in `packages/db/.env`.
+2. Use a unique password with at least 12 characters and at least three of: lowercase letters, uppercase letters, numbers, symbols.
+3. Run:
+
+```bash
+pnpm bootstrap:admin
+```
+
+Bootstrap behavior:
+
+- It creates the first administrator only when no administrator exists.
+- If the specified administrator already exists, nothing is changed.
+- If a different administrator already exists, bootstrap refuses to create a second account and exits with an error.
+- Changing `ADMIN_EMAIL` does not delete or rename an older administrator.
+- Missing, weak, or whitespace-only bootstrap credentials fail safely.
+- No default credentials are used or logged.
+- Bootstrap is a CLI-only operation. No admin registration or admin-management HTTP endpoint exists.
+
+The seed and bootstrap commands use `tsx` from the database package's devDependencies. If a production image installs only production dependencies, include `tsx` in that image or run bootstrap from a controlled build environment.
+
+Do not run seeds or bootstrap against a production database unless you explicitly intend to do so.
 
 ---
 
@@ -264,6 +313,12 @@ Backend
 pnpm --filter admin-backend test
 ```
 
+Database package
+
+```bash
+pnpm --filter @spxcel/db test
+```
+
 ---
 
 # 📦 Deployment
@@ -278,6 +333,8 @@ Suggested deployment architecture
 | Public API     | Railway / Render / VPS |
 | Database       | PostgreSQL             |
 | Media          | Cloudinary             |
+
+Production deployments must use `pnpm migrate:deploy` (or `pnpm prisma migrate deploy`). Never run `migrate dev` against production.
 
 ---
 

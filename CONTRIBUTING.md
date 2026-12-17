@@ -57,7 +57,9 @@ pnpm install
 
 Each application contains its own `.env.example`.
 
-Copy the examples and configure the required values before starting development.
+Copy the relevant examples and configure the required values before starting development.
+
+Prisma commands and database seed scripts read `packages/db/.env`. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` there only when you are ready to run the explicit first-administrator bootstrap (`pnpm bootstrap:admin`). Application-data seeding (`pnpm seed`) does not create or modify administrators. See the README for details.
 
 ---
 
